@@ -1,0 +1,73 @@
+Hero Squad: Monster Clash - assets manifest
+Branch: animation-upgrade
+Generated: 2026-12-31
+
+STATUS
+- All 42 asset files are present in this repository.
+- 4 text files are unpacked directly in assets/ (NOTES.md, store-kit.md,
+  three.min.js, media-generation-...json).
+- The 38 binary files (.glb/.webp/.png) are inside soldiers-game-latest.zip,
+  stored as base64 parts in soldiers-game-latest.zip.b64/part-01.txt .. part-13.txt
+  because the GitHub connector used for uploading accepts UTF-8 text only
+  (verified 2026-12-31: binary probe stored corrupted, workflow upload 403).
+- ZIP sha256: 34652213fd6983034548c6bb46e3e145b3db24f006da389678142e1b776e6be0
+- 41 of 42 assets in the ZIP are byte-identical to the current game assets;
+  assets/NOTES.md in the ZIP is older, the newer NOTES.md is already in assets/.
+
+UNPACK (any computer, free)
+  cat soldiers-game-latest.zip.b64/part-*.txt | base64 -d > soldiers-game-latest.zip
+  sha256sum soldiers-game-latest.zip   # must match the sha256 above
+  unzip -o soldiers-game-latest.zip 'assets/*' 'icon.webp' -x 'assets/NOTES.md'
+
+UNPACK AUTOMATICALLY ON GITHUB
+  Move unpack-assets.workflow.yml (repo root) to .github/workflows/unpack-assets.yml
+  from the GitHub web UI or a local clone. The Action then decodes the ZIP,
+  unpacks assets/ + icon.webp, commits and pushes to animation-upgrade.
+  (The uploading connector lacks the workflows permission: HTTP 403, tried
+  via both create_or_update_file and push_files on 2026-12-31.)
+
+FILES (42)  size_bytes  sha256  name
+    89305  432c766ff2e511916a1d1e0047232039a79e3bf6dc5d2834852a1b619280fe62  assets/NOTES.md
+    74044  fa96ee19dd00d994459ee7efaaa2127ff51bc9423235480d9581c99699166ada  assets/hero-adam.webp
+   494808  fd611124accb191d383ab1869842deb8552acc38ae3c51f419ebd79fcd383e2f  assets/hero-barbarian.glb
+   540724  46f9ae3ea26ebea134c1f7f5a6f3118a9e54d7a11839a51f1bbb85ec848f8a69  assets/hero-knight.glb
+    66176  c1f257bb417192638794d835d0981357e5a2bf5090d609fbdf88a9d914b003fc  assets/hero-layla.webp
+   471236  95fe23ce0f62a0f880c8cf227f4ed138ef071315649987d5612c6e63bc25591b  assets/hero-mage.glb
+    79386  cfab127ea8eba5ed0c50b3ee626762fafb59d90532eb240ef17cb9a35d34d40d  assets/hero-omar.webp
+   479376  db87cfc8d23add1d01432349ad696e17984e0b20024d9a6075e69c9b598ac08c  assets/hero-rogue.glb
+    74188  0e72f5eb77d088a847fffba4bf3d322b2bd220114a7347285a3f860e2f7977e5  assets/hero-sara.webp
+   887904  6d8257f7d4546a52f74f81221fa905f8aea69b1b68341932a7738509ee3e531d  assets/lobby-bg.webp
+   801744  1475db4b3f4ad81ca9fe87d4d4f424a8ae47f8d2ac7dda759ecebbc92d62c019  assets/logo-icon.webp
+      402  95061c1f8479e047a27a78ec365789e078822ccf3eff1b1d14309b372efb755d  assets/media-generation-premium-mobile-game-store-icon-and-logo-1798671707.json
+    88676  af203d2094780086e8ad5b435c45ffd53e1d09572ef990f8a389f4285ebe8606  assets/mixamo-clips.glb
+    81108  a8e89232451f6834b99944a9c08fcb1fcc6388160a6c0f3cfc6d4b4067d4ac15  assets/monster-bat.webp
+    76944  0937492563b4c2e5463c311e89f3ffd3f05b6c6c68027f10a7678d52643596b4  assets/monster-brute.webp
+   187792  af8d449180021def534f2a60357495469e38691a315a88b4d9804d84e264eab5  assets/monster-ghost.glb
+   693068  c1e1633ffb16b3bb75efaea9f555c252bf2d882ed08797bcfb59ae663c82d227  assets/monster-ice-brute.glb
+   297364  cf1e6d07f12a20f5de73088b74e9a61d544dd3af70579000b1ac50bbfd380ec1  assets/monster-orc.glb
+   699424  a78d650656c3f6dc62c41d3e6efa7fcd1cc509f2af0ac0d3db3c15dc53e83f08  assets/monster-red-scorpion.glb
+   628232  bf66511ac838b1021092df1aea7055ad2807e68f11b218ffd058a62b047088ef  assets/monster-shadow-hound.glb
+   641536  55e23387ce8f0eb7242f42e0b154f51cdf44c36f03af649ea7787b95a95d8cc1  assets/monster-shadow-stalker.glb
+   222436  1be5f08e8c8ed04090152dd78b2b9e298ef51b703aa5a14c8e179fe456b1a58e  assets/monster-skeleton-mage.glb
+   219400  fd59b75df7ad1ca7dda35d9255cc3cdc9cabc31f66494be2148b4baadc05131e  assets/monster-skeleton-minion.glb
+   233008  8087e2b5c75e76147fdf591cdac568c46df861f73bfc33905c150a0a6e1a3b5c  assets/monster-skeleton-rogue.glb
+   630980  855dbd26706d40c17085fbc35416a6c41c9eef0c828cbfe8d3abe1bbd06e5e39  assets/monster-skeleton-warrior.glb
+    77572  e364a1382f7b28d2dbf62187e652f9fcdcb7b3f3dd8c5f093df707eef3095dc0  assets/monster-spitter.webp
+    51234  45a1744d51ff98da41d99e03db09d14034c9034d374f0b352a5cac437567939e  assets/monster-zombie.webp
+    36154  a79bc7c2c1216536c15c4c6db5ada98e30efb74a793bef11140dc71f0537a30f  assets/soldier-adam.webp
+    35672  01aeab0f004d164a252176f1e8e79b5a4eb4f979dee8fe371f40056a68c0a936  assets/soldier-layla.webp
+    39560  3dfc58e253f8fc5ffd2dd1173b764f4f184e425bf01b6f3c5dee572436cbba20  assets/soldier-omar.webp
+    37446  2397dfc0f59af71f610b030eaa0013873c54b3aa9a1813cf7ba98561183315ac  assets/soldier-sara.webp
+  1465334  986fe4c3aa6231dc9246e14f4ff1d54dad5b07c4949c141319c5b5dd67757d2a  assets/store-gameplay.png
+     3377  f9156cca15bfa7a5a3e84b62cb831eb333037647bf7bc3f52c671ce19d199942  assets/store-kit.md
+   535235  894f15f95f382e1b900c54353e6fc825143c37fcdf8d8c98057e7bbf600b6343  assets/store-lobby.png
+   385875  b483301948468c0fff33ec04a27cd19949a07a2f469d83ad571dd784ebcef208  assets/store-map.png
+   273276  c41ba4f24d81a48144f3a9214cea289d8ead63e26f72525f9d5789ca15b9375e  assets/street-ambulance.glb
+    46236  3641ecad7c1d1cec6fe1b84a3cffc64fd0850bcb45b38084be089235ad51bbe4  assets/street-barrier.glb
+   148620  7465305fcc0156de0886224002226664b92285f4db23892994820b2cc2701d39  assets/street-building-a.glb
+   142472  4996a16223f77760ce918273e8e2b8a2b8d005ce1c99277a406af420a03714c2  assets/street-building-c.glb
+   141128  1352f7b503feee9b3a1c79fbdd660ba1885a5d825bd90964ea5bc5b8841a28dd  assets/street-light.glb
+    45488  ca66e9923811cbbf70ad7bd24cd808bcce7d7dbfb9ce57295542bf575d0a7843  assets/street-tree.glb
+   865452  9ff3d7a095dfd46012bbb01c48589fa0158e264d16c5a9ae262819def898df1b  assets/three.min.js
+
+Total: 42 files, 13089392 bytes

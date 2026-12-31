@@ -1,0 +1,31 @@
+# Move this file to .github/workflows/unpack-assets.yml to unpack assets/ on GitHub.
+# See assets/ASSETS-MANIFEST.txt for details.
+name: Unpack assets
+"on":
+  push:
+    branches: [animation-upgrade]
+    paths: [".github/workflows/unpack-assets.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: animation-upgrade
+      - run: |
+          set -euo pipefail
+          cat soldiers-game-latest.zip.b64/part-*.txt | base64 -d > /tmp/game.zip
+          echo "34652213fd6983034548c6bb46e3e145b3db24f006da389678142e1b776e6be0  /tmp/game.zip" | sha256sum -c -
+          mkdir -p /tmp/unpacked
+          unzip -o /tmp/game.zip 'assets/*' 'icon.webp' -x 'assets/NOTES.md' -d /tmp/unpacked
+          cp -a /tmp/unpacked/assets/. assets/
+          cp -a /tmp/unpacked/icon.webp icon.webp
+          ls -1 assets | wc -l
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets icon.webp
+          git diff --cached --quiet || { git commit -m "Unpack assets folder from ZIP parts"; git push origin HEAD:animation-upgrade; }

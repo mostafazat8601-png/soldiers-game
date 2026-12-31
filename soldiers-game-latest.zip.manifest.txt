@@ -1,0 +1,54 @@
+soldiers-game-latest.zip
+size_bytes: 9012476
+sha256: 34652213fd6983034548c6bb46e3e145b3db24f006da389678142e1b776e6be0
+entries: 46
+base64_parts: 13 (soldiers-game-latest.zip.b64/part-01.txt .. part-13.txt)
+reconstruct: cat soldiers-game-latest.zip.b64/part-*.txt | base64 -d > soldiers-game-latest.zip
+verify: sha256sum soldiers-game-latest.zip
+contents:
+README.txt 293
+index.html 639641
+NOTES.md 59503
+icon.webp 32780
+assets/NOTES.md 57015
+assets/hero-adam.webp 74044
+assets/hero-barbarian.glb 494808
+assets/hero-knight.glb 540724
+assets/hero-layla.webp 66176
+assets/hero-mage.glb 471236
+assets/hero-omar.webp 79386
+assets/hero-rogue.glb 479376
+assets/hero-sara.webp 74188
+assets/lobby-bg.webp 887904
+assets/logo-icon.webp 801744
+assets/media-generation-premium-mobile-game-store-icon-and-logo-1798671707.json 402
+assets/mixamo-clips.glb 88676
+assets/monster-bat.webp 81108
+assets/monster-brute.webp 76944
+assets/monster-ghost.glb 187792
+assets/monster-ice-brute.glb 693068
+assets/monster-orc.glb 297364
+assets/monster-red-scorpion.glb 699424
+assets/monster-shadow-hound.glb 628232
+assets/monster-shadow-stalker.glb 641536
+assets/monster-skeleton-mage.glb 222436
+assets/monster-skeleton-minion.glb 219400
+assets/monster-skeleton-rogue.glb 233008
+assets/monster-skeleton-warrior.glb 630980
+assets/monster-spitter.webp 77572
+assets/monster-zombie.webp 51234
+assets/soldier-adam.webp 36154
+assets/soldier-layla.webp 35672
+assets/soldier-omar.webp 39560
+assets/soldier-sara.webp 37446
+assets/store-gameplay.png 1465334
+assets/store-kit.md 3377
+assets/store-lobby.png 535235
+assets/store-map.png 385875
+assets/street-ambulance.glb 273276
+assets/street-barrier.glb 46236
+assets/street-building-a.glb 148620
+assets/street-building-c.glb 142472
+assets/street-light.glb 141128
+assets/street-tree.glb 45488
+assets/three.min.js 865452

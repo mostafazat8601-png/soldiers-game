@@ -979,8 +979,25 @@ html[dir="ltr"] #previewMenu .pvCard,html[dir="ltr"] #previewMenu .pvActions,htm
 #previewMenu .panel{grid-template-columns:1fr!important;
  grid-template-rows:auto minmax(0,1fr) auto auto auto auto!important;
  grid-template-areas:"top" "stage" "card" "cards" "actions" "lang"!important}
-#previewMenu .pvStage{position:relative;min-height:0}
-#previewCanvas{background:transparent!important}
+#previewMenu .pvStage{position:relative;min-height:0;overflow:hidden;background:transparent!important;border:0!important;box-shadow:none!important}
+#previewCanvas{position:absolute;inset:0;width:100%!important;height:100%!important;background:transparent!important;touch-action:none}
+#heroStageWrap{overflow:hidden}
+#heroStageCanvas{left:0;right:0;top:0;bottom:0;width:100%;height:100%;transform:none;background:transparent!important}
+@keyframes heroPopFit{0%{transform:scale(.97)}55%{transform:scale(1.01)}100%{transform:scale(1)}}
+#heroStageCanvas.pop{animation:heroPopFit .38s ease}
+.heroShadow{width:46%;height:30px;bottom:1%}
+#previewMenu .panel{gap:5px}
+#previewMenu .pvCard{padding:0 14px 6px}
+#pvName{font-size:23px;line-height:1.2}
+#pvRole{font-size:13px;margin-top:2px}
+#pvInfoBtn{min-height:34px;padding:3px 14px}
+.pvCardBtn{padding:3px 2px 4px}.pvCardBtn .ic{font-size:21px;line-height:1.1}
+.pvCardBtn .pvCardName{font-size:13px;line-height:1.15}
+#previewMenu .pvActions button{min-height:48px}
+#previewMenu .langBar{display:none!important}
+#previewMenu .pvCard{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 12px}
+#previewMenu .pvCrown{display:none}
+#pvDetails{flex:1 1 100%}
 /* ===== map final: full-screen vertical scroll, all regions ===== */
 #campList{overflow-y:auto!important;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;
  display:block!important;padding-bottom:10px}
@@ -4798,22 +4815,22 @@ function poseRun(soldier,phase,blend,aimBob,gait){
    it ever fails — the procedural hero stays, so the game never blanks.
    Honest ceiling: these are stylised low-poly models, not photoreal. */
 var GLB_HEROES={
- adam:{file:'assets/hero-knight.glb',status:'idle',gltf:null,height:2.12,shadowR:.58,
+ adam:{file:'assets/hero-knight.glb',status:'idle',gltf:null,height:1.86,shadowR:.58,
    show:['2H_Sword','Rectangle_Shield'],
    hide:['1H_Sword','1H_Sword_Offhand','Badge_Shield','Round_Shield','Spike_Shield'],
-   modelName:'Knight',stagePad:2.5,stageYaw:0,stancePose:{arm:1.02,wrist:-.7,wristZ:-1.9,chest:0}},
+   modelName:'Knight',stagePad:1.09,stageYaw:0,stancePose:{arm:1.02,wrist:-.7,wristZ:-1.9,chest:0}},
  sara:{file:'assets/hero-rogue.glb',status:'idle',gltf:null,height:1.8,shadowR:.46,
    show:['1H_Crossbow'],
    hide:['2H_Crossbow','Knife','Knife_Offhand','Throwable'],
-   modelName:'Rogue_Hooded',stagePad:2.08,stageYaw:0,stancePose:{arm:.95,wrist:-.6,chest:0}},
+   modelName:'Rogue_Hooded',stagePad:1.09,stageYaw:0,stancePose:{arm:.95,wrist:-.6,chest:0}},
  omar:{file:'assets/hero-barbarian.glb',status:'idle',gltf:null,height:1.8,shadowR:.58,
    show:['1H_Axe','Barbarian_Round_Shield'],
    hide:['1H_Axe_Offhand','2H_Axe','Mug'],
-   modelName:'Barbarian',stagePad:2.08,stageYaw:0,stancePose:{arm:.9,wrist:-.65,chest:0}},
+   modelName:'Barbarian',stagePad:1.09,stageYaw:0,stancePose:{arm:.9,wrist:-.65,chest:0}},
  layla:{file:'assets/hero-mage.glb',status:'idle',gltf:null,height:1.8,shadowR:.48,
    show:['2H_Staff','Spellbook_open'],
    hide:['1H_Wand','Spellbook'],
-   modelName:'Mage',stagePad:2.08,stageYaw:0,stancePose:{arm:1.0,wrist:-.7,chest:0}}
+   modelName:'Mage',stagePad:1.09,stageYaw:0,stancePose:{arm:1.0,wrist:-.7,chest:0}}
 };
 var GLB_ANIM_MAP={Walk:'Walking_A',Run:'Running_A',Idle:'Idle',Hit:'Hit_A'}; // KayKit fallback clips
 /* Mixamo motion retargeted offline onto the KayKit bone names and
@@ -5045,7 +5062,7 @@ function makeGlbSoldier(mode,heroDef,opts){
  var holder=new THREE.Group();
  holder.rotation.y=Math.PI; // KayKit faces +Z; the game faces -Z
  holder.add(model);root.add(holder);
- var rightHand=null,weaponMesh=null,stanceBones={},epicBones=[];
+ var rightHand=null,weaponMesh=null,stanceBones={},epicBones=[],epicCape=null;
  var rigMaterials=[],heroMatCache={};
  function heroMatCategory(piece){
    if(/shield/i.test(piece))return 'shield';
@@ -5110,11 +5127,15 @@ function makeGlbSoldier(mode,heroDef,opts){
       proportions — smaller head, longer legs, broader chest and
       arms, flowing cape. Bone scales survive the clips (they key
       position/rotation), so the smooth motion is untouched. */
-   var boneScale={head:[.36,.42,.36],chest:[1.3,1.38,1.16],spine:[1.12,1.36,1.08],
-     upperarml:[1.12,1.05,1.12],upperarmr:[1.12,1.05,1.12],
-     lowerarml:[1.08,1.04,1.08],lowerarmr:[1.08,1.04,1.08],
-     upperlegl:[1.1,1.62,1.1],upperlegr:[1.1,1.62,1.1],
-     lowerlegl:[1.07,1.55,1.07],lowerlegr:[1.07,1.55,1.07],hips:[1.08,1.22,1.05]};
+   /* LOCAL scales, pre-divided by the parent chain so they do NOT
+      compound down the hierarchy (the old values multiplied to a
+      3x leg and a 4.4-unit frame box). Net effect: longer legs,
+      broader chest, smaller head - adult proportions, true size. */
+   var boneScale={head:[.48,.49,.53],chest:[1.16,1.02,1.07],spine:[1.04,1.11,1.03],
+     upperarml:[.86,.76,.97],upperarmr:[.86,.76,.97],
+     lowerarml:[.96,.99,.96],lowerarmr:[.96,.99,.96],
+     upperlegl:[1.02,1.33,1.05],upperlegr:[1.02,1.33,1.05],
+     lowerlegl:[.97,.96,.97],lowerlegr:[.97,.96,.97],hips:[1.08,1.22,1.05]};
    var epicNodes={};
    model.traverse(function(o){
      var bs=boneScale[normBoneName(o.name)];
@@ -5122,7 +5143,7 @@ function makeGlbSoldier(mode,heroDef,opts){
      epicNodes[normBoneName(o.name)]=o;
      if(o.name==='Rectangle_Shield')o.scale.multiplyScalar(.52); // tower shield, not a blue wall (arm bones scale it back up)
      if(o.name==='2H_Sword')o.scale.multiplyScalar(.78);
-     if(o.name==='Knight_Cape')o.visible=true;
+     if(o.name==='Knight_Cape')o.visible=!(mode!=='game'||(opts&&opts.isLeader)); // custom draped cloth replaces it on display/leader
    });
    /* Detailed epic armor on the display hero + game leader only
       (ordinary knight soldiers keep proportions, no extra draws):
@@ -5171,20 +5192,56 @@ function makeGlbSoldier(mode,heroDef,opts){
      part(shieldN,GEO.sphere,goldM,0,.02,-.22,.2,.2,.12); // shield boss
      part(shieldN,GEO.box,steelD,0,.56,-.16,.8,.09,.06); // shield top rim
      part(shieldN,GEO.box,steelD,0,-.56,-.16,.8,.09,.06); // shield bottom rim
-     /* Royal cape VISIBLE from the front: centre back panel + two
-        side panels falling past the hips, gold hem. Rides the chest
-        bone so breathing/stance/drag move it with the body. */
-     var capeM=new THREE.MeshStandardMaterial({color:0x10409e,roughness:.85,metalness:0,side:THREE.DoubleSide,emissive:0x04122e,emissiveIntensity:.3});
-     var capeD=new THREE.MeshStandardMaterial({color:0x0b2c72,roughness:.9,metalness:0,side:THREE.DoubleSide});
-     /* draped cape: stacked bands widening + tilting as they fall,
-        centre + sides, alternating shade = cloth folds, gold hem */
-     for(var cb=0;cb<4;cb++){
-       var cy=-.18-cb*.3,cw=.52+cb*.11,cz=-.3-cb*.045,ct=.06+cb*.07;
-       part(chestB,GEO.box,cb%2?capeD:capeM,0,cy,cz,cw,.34,.04,ct,0,0);
-       part(chestB,GEO.box,cb%2?capeM:capeD,-(.3+cb*.045),cy+.03,cz+.1,.24+cb*.03,.34,.04,ct,0,.14+cb*.04);
-       part(chestB,GEO.box,cb%2?capeM:capeD,(.3+cb*.045),cy+.03,cz+.1,.24+cb*.03,.34,.04,ct,0,-.14-cb*.04);
+     /* Royal cape: ONE continuous draped cloth (no flat slabs).
+        A segmented sheet widens and curves as it falls, side edges
+        wrap toward the front, vertical folds are baked into the
+        geometry + vertex-colour shading, gold hem along the bottom
+        curve. Rides the chest bone; updateGlbSoldier sways it. */
+     var capeCols=17,capeRows=13,capePos=[],capeCol=[],capeIdx=[];
+     var capeTop=new THREE.Color(0x1a5ad8),capeBot=new THREE.Color(0x0a2f7e),capeTmp=new THREE.Color();
+     for(var cr2=0;cr2<capeRows;cr2++){
+       var cv2=cr2/(capeRows-1); // 0 shoulders -> 1 hem
+       for(var cc2=0;cc2<capeCols;cc2++){
+         var cu2=cc2/(capeCols-1)*2-1; // -1..1 across
+         var halfW=.30+cv2*.20; // widening drape
+         var cx2=cu2*halfW;
+         var cy2=.24-cv2*1.28+Math.pow(Math.abs(cu2),2)*.10*cv2; // hem lifts at the sides
+         var cz2=-.27-cv2*.17+Math.pow(Math.abs(cu2),2.2)*.30*(.35+.65*cv2)
+                +Math.sin(cu2*Math.PI*3.5)*.035*cv2; // wrap + folds
+         capePos.push(cx2,cy2,cz2);
+         capeTmp.copy(capeTop).lerp(capeBot,cv2);
+         var foldShade=.82+.18*Math.cos(cu2*Math.PI*3.5);
+         capeCol.push(capeTmp.r*foldShade,capeTmp.g*foldShade,capeTmp.b*foldShade);
+       }
      }
-     part(chestB,GEO.box,goldM,0,-1.32,-.5,.88,.06,.05,.3,0,0);
+     for(var cr3=0;cr3<capeRows-1;cr3++)for(var cc3=0;cc3<capeCols-1;cc3++){
+       var a3=cr3*capeCols+cc3,b3=a3+1,c3=a3+capeCols,d3=c3+1;
+       capeIdx.push(a3,c3,b3,b3,c3,d3);
+     }
+     var capeGeo=new THREE.BufferGeometry();
+     capeGeo.setAttribute('position',new THREE.Float32BufferAttribute(capePos,3));
+     capeGeo.setAttribute('color',new THREE.Float32BufferAttribute(capeCol,3));
+     capeGeo.setIndex(capeIdx);capeGeo.computeVertexNormals();
+     epicCape=new THREE.Mesh(capeGeo,new THREE.MeshStandardMaterial({
+       vertexColors:true,roughness:.82,metalness:0,side:THREE.DoubleSide,
+       emissive:0x04122e,emissiveIntensity:.35}));
+     epicCape.castShadow=false;epicCape.frustumCulled=false;
+     epicCape.userData.epicPart=true;chestB.add(epicCape);
+     var hemPts=[];
+     for(var hp=0;hp<capeCols;hp++){
+       var hi=(capeRows-1)*capeCols+hp;
+       hemPts.push(new THREE.Vector3(capePos[hi*3],capePos[hi*3+1],capePos[hi*3+2]));
+     }
+     var hem=new THREE.Mesh(new THREE.TubeGeometry(
+       new THREE.CatmullRomCurve3(hemPts),32,.016,6),goldM);
+     hem.castShadow=false;hem.frustumCulled=false;hem.userData.epicPart=true;
+     epicCape.add(hem);
+     var mantle=new THREE.Mesh(new THREE.CylinderGeometry(.335,.37,.24,20,1,true,Math.PI-.95,1.9),
+       new THREE.MeshStandardMaterial({color:0x1450c8,roughness:.82,metalness:0,
+         side:THREE.DoubleSide,emissive:0x04122e,emissiveIntensity:.3}));
+     mantle.position.set(0,.24,-.02);mantle.scale.set(1,1,.78);
+     mantle.castShadow=false;mantle.frustumCulled=false;mantle.userData.epicPart=true;
+     chestB.add(mantle);
      /* Glowing blade edge on the real sword mesh: reads at phone
         size against sky/armour, rides the grip exactly. */
      if(weaponMesh&&weaponMesh.geometry){
@@ -5243,10 +5300,11 @@ function makeGlbSoldier(mode,heroDef,opts){
  root.add(gunHolder);
  var flash=new THREE.Sprite(new THREE.SpriteMaterial({map:starTex,color:0xffd98a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
  flash.scale.set(.9,.9,1);root.add(flash);
+ blob.userData.frameSkip=true;
  var tierRing=new THREE.Mesh(new THREE.TorusGeometry(.55,.035,10,44),
    new THREE.MeshBasicMaterial({color:0x4ade80,transparent:true,opacity:.9,depthWrite:false}));
  tierRing.rotation.x=Math.PI/2;tierRing.position.y=.04;tierRing.renderOrder=2;
- tierRing.visible=false;root.add(tierRing);
+ tierRing.visible=false;tierRing.userData.frameSkip=true;gunHolder.userData.frameSkip=true;flash.userData.frameSkip=true;root.add(tierRing);
  function dummyLeg(){return{hip:new THREE.Group(),knee:new THREE.Group(),ankle:new THREE.Group()};}
  root.userData={isGlb:true,mode:mode,heroId:h.id,detail:2,model:model,holder:holder,
    mixer:mixer,actions:actions,currentAction:null,currentAnim:null,rightHand:rightHand,
@@ -5258,13 +5316,16 @@ function makeGlbSoldier(mode,heroDef,opts){
    gunBase:{x:.34,y:1.15,z:-.1,ry:0},_handV:new THREE.Vector3(),
    materials:rigMaterials,flashTimer:0,tier:1,tierScale:1,tierRing:tierRing,
    archetype:(opts&&opts.archetype)||null,oneShotT:0,oneShotName:null,attackPulse:0,hitCd:0,attackCd:0,dead:false,
-   stance:mode==='game'?0:1,stanceT:mode==='game'?0:1,stanceBones:stanceBones,epicBones:epicBones,_stanceQ:new THREE.Quaternion(),_stanceE:new THREE.Euler(),
+   stance:mode==='game'?0:1,stanceT:mode==='game'?0:1,stanceBones:stanceBones,epicBones:epicBones,epicCape:epicCape,_stanceQ:new THREE.Quaternion(),_stanceE:new THREE.Euler(),
    norm:null,isLeader:!!(opts&&opts.isLeader),
    setArmTargets:function(){},restoreAim:function(){}};
  if(_wantMixamo)attachMixamoActions(root);
  setGlbAction(root,mode==='game'?'Run':'Walk',0,1);
  if(opts&&opts.phase&&root.userData.currentAction)root.userData.currentAction.time=opts.phase;
  mixer.update(.05);
+ /* clips key bone scale: re-assert epic proportions BEFORE measuring,
+    or Adam normalizes to the un-stretched body then grows past it */
+ epicBones.forEach(function(eb){eb.o.scale.set(eb.s[0],eb.s[1],eb.s[2]);});
  /* normalize to a readable height, feet planted on y=0 (skinned measure) */
  try{
    if(!def._norm){
@@ -5275,8 +5336,7 @@ function makeGlbSoldier(mode,heroDef,opts){
        var pos=o.geometry.attributes.position;
        for(var i=0;i<pos.count;i+=2){
          v.fromBufferAttribute(pos,i);
-         if(o.applyBoneTransform)o.applyBoneTransform(i,v);
-         v.applyMatrix4(o.matrixWorld);
+         if(o.applyBoneTransform)o.applyBoneTransform(i,v); // world-space already
          mn.min(v);mx.max(v);
        }
      });
@@ -5377,6 +5437,9 @@ function updateGlbSoldier(root,dt,animName,timeScale){
    if(sb['lowerarm.r']){u._stanceE.set(0,pose.wrist*k,(pose.wristZ||0)*k);u._stanceQ.setFromEuler(u._stanceE);
      sb['lowerarm.r'].quaternion.multiply(u._stanceQ);}
  }
+ if(u.epicCape){var _ct=(typeof timeNow!=='undefined'?timeNow:0);
+   u.epicCape.rotation.x=Math.sin(_ct*1.55)*.035+(u.attackPulse||0)*.10;
+   u.epicCape.rotation.z=Math.sin(_ct*1.1+1.3)*.02;}
  u.attackPulse=Math.max(0,(u.attackPulse||0)-Math.max(0,dt||0)*7);
  if(u.holder){
    var recoilK=Math.sin(Math.min(1,u.attackPulse)*Math.PI);
@@ -5416,7 +5479,7 @@ function replaceHeroCardsWithGlb(){
    if(!g)return;
    setSoldierGun(g,heroWeaponLv(st.hero.id));
    g.traverse(function(o){if(o.isMesh)o.castShadow=false;});
-   if(st.hero.id==='adam')g.scale.set(.99,1.13,.99);else g.scale.set(1.05,1.05,1.05);
+   g.scale.setScalar(1.02); // same display size for every hero
  if(g.userData.gunHolder)g.userData.gunHolder.visible=false; // lobby hero holds his sword, not the runner gun
  if(g.userData.weaponMesh)g.userData.weaponMesh.scale.multiplyScalar(st.hero.id==='sara'?.7:st.hero.id==='adam'?.62:.88); // Sara's crossbow was oversized
    st.scene.add(g);st.model=g;st.groundY=groundModel(g);st.paints=0;st.lastPaint=0;st.frameAspect=0; // boots on plaza + Box3 refit
@@ -5434,10 +5497,10 @@ function replacePreviewWithGlb(){
  g.traverse(function(o){if(o.isMesh)o.castShadow=false;});
  if(g.userData.gunHolder)g.userData.gunHolder.visible=false;
  if(g.userData.weaponMesh)g.userData.weaponMesh.scale.multiplyScalar(pv.hero.id==='sara'?.7:pv.hero.id==='adam'?.62:.88); // whole sword inside the frame
- if(pv.hero.id==='adam')g.scale.set(.78,.9,.78);else g.scale.set(.84,.84,.84);
+ g.scale.setScalar(.84); // same display size for every hero
  pv.model=g;pv.scene.add(g);groundModel(g);
- var pvFrame2=frameModelBox3(pv.camera,g,1,2.7);
- pv.zoom=clamp(pvFrame2.dist,1.9,7);pv.frameZoom=pv.zoom;pv.frameCenterY=pvFrame2.centerY;
+ var pvFrame2=frameModelBox3(pv.camera,g,1,1.10);
+ pv.zoom=pvFrame2.dist;pv.frameZoom=pv.zoom;pv.frameCenterY=pvFrame2.centerY;pv.frameAspect=0;
  var note=$('pvModelNote');if(note)note.innerHTML=glbModelNoteText(pv.hero);
  renderPreview(0);
 }
@@ -8893,31 +8956,69 @@ function getHeroStageRenderer(){
    clipped at any card aspect. Skinned KayKit exports can report a
    lying Box3 (see makeGlbSoldier), so implausible sizes are clamped
    to the known hero height instead of trusting them blindly. */
-function frameModelBox3(camera,model,aspect,pad){
+function visibleModelBox3(model){
+ /* True visible bounds in model-local space: skinned vertices are
+    sampled through their bones (Box3.setFromObject lies on skinned
+    exports), hidden loadout variants / gun holder / blob / tier ring
+    are excluded, and the current yaw is undone so the frame is the
+    same at every point of the 360 drag. Sword, shield, cape, hat
+    and plume are all included. */
  model.updateWorldMatrix(true,true);
- var box=new THREE.Box3().setFromObject(model);
+ var box=new THREE.Box3(),v=new THREE.Vector3();
+ var cosY=Math.cos(-(model.rotation.y||0)),sinY=Math.sin(-(model.rotation.y||0));
+ function addWorld(x,y,z){
+   var dx=x-model.position.x,dz=z-model.position.z;
+   v.set(dx*cosY-dz*sinY,y-model.position.y,dx*sinY+dz*cosY);
+   box.expandByPoint(v);
+ }
+ function walk(o){
+   if(!o.visible||(o.userData&&o.userData.frameSkip))return;
+   if(o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.position){
+     var pos=o.geometry.attributes.position;
+     if(o.isSkinnedMesh&&o.applyBoneTransform){
+       var step=Math.max(1,Math.floor(pos.count/2600));
+       for(var i=0;i<pos.count;i+=step){
+         v.fromBufferAttribute(pos,i);
+         o.applyBoneTransform(i,v); // already world-space (bone matrixWorld inside)
+         addWorld(v.x,v.y,v.z);
+       }
+     }else{
+       if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+       var bb=o.geometry.boundingBox;
+       for(var xi=0;xi<2;xi++)for(var yi=0;yi<2;yi++)for(var zi=0;zi<2;zi++){
+         v.set(xi?bb.max.x:bb.min.x,yi?bb.max.y:bb.min.y,zi?bb.max.z:bb.min.z);
+         v.applyMatrix4(o.matrixWorld);
+         addWorld(v.x,v.y,v.z);
+       }
+     }
+   }
+   (o.children||[]).forEach(walk);
+ }
+ walk(model);
+ return box;
+}
+function frameModelBox3(camera,model,aspect,pad){
+ var box=visibleModelBox3(model);
  var size=new THREE.Vector3(),center=new THREE.Vector3();
  box.getSize(size);box.getCenter(center);
- if(!isFinite(size.y)||size.y<1.2||size.y>3.2){size.y=1.95;center.y=.98;}
- if(!isFinite(size.x)||size.x<.3||size.x>3)size.x=.95;
- if(!isFinite(size.z)||size.z<0||size.z>3)size.z=.6;
- if(!isFinite(center.x))center.x=0;
- if(!isFinite(center.z))center.z=0;
- size.y=clamp(size.y,1.6,3.5);size.x=clamp(size.x,.7,2.3);center.y=clamp(center.y,.9,1.85); // full hero + raised sword inside frame with margin
+ if(!isFinite(size.y)||size.y<.8){size.set(1.1,2.1,.7);center.set(0,1.05,0);
+   box.min.set(-.55,0,-.35);box.max.set(.55,2.1,.35);}
+ /* rotation sweep: the widest horizontal reach from the spin axis,
+    so sword/shield/cape stay inside at every yaw of the 360 drag */
+ var radiusX=Math.max(Math.abs(box.min.x),Math.abs(box.max.x),
+                      Math.abs(box.min.z),Math.abs(box.max.z),.35);
  var halfFov=THREE.MathUtils.degToRad(camera.fov)/2;
- var fitH=(size.y/2)/Math.tan(halfFov);
- var fitW=(size.x/2)/(Math.tan(halfFov)*Math.max(.4,aspect||1));
- /* Box3 + bounding Sphere: the sphere guards diagonal extents
-    (raised weapon, crown) the axis-aligned box can understate */
- var sphere=box.getBoundingSphere(new THREE.Sphere());
- var fitS=(isFinite(sphere.radius)&&sphere.radius>.4&&sphere.radius<2.2)
-   ?sphere.radius/Math.tan(halfFov)*.94:0;
- var dist=Math.max(fitH,fitW,fitS)*(pad||1.16)+size.z/2;
+ var tanH=Math.tan(halfFov);
+ var fitH=(size.y/2)/tanH;
+ var fitW=radiusX/(tanH*Math.max(.35,aspect||1));
+ var dist=Math.max(fitH,fitW)*(pad||1.08)+radiusX*.22; // margin + depth
  camera.aspect=aspect||1;
- camera.position.set(center.x,center.y+size.y*.18,center.z-dist);
- camera.lookAt(center.x,center.y,center.z);
+ camera.position.set(0,center.y+size.y*.07,-dist);
+ camera.lookAt(0,center.y,0);
  camera.updateProjectionMatrix();
- return{dist:dist,centerY:center.y,sizeY:size.y};
+ model.userData.frameBox={minY:+box.min.y.toFixed(3),maxY:+box.max.y.toFixed(3),
+   sizeY:+size.y.toFixed(3),radiusX:+radiusX.toFixed(3),dist:+dist.toFixed(3)};
+ return{dist:dist,centerY:center.y,sizeY:size.y,radiusX:radiusX};
 }
 /* Per-hero motion aura on the home stage (Mostafa): Adam = golden
    power energy, Sara = ice, Omar = fire, Layla = arcane healing
@@ -8933,7 +9034,7 @@ function makeHeroAura(heroId){
  var def=HERO_AURA[heroId]||HERO_AURA.adam;
  var grp=new THREE.Group();
  var ring=new THREE.Mesh(new THREE.TorusGeometry(.7,.03,10,56),
-   new THREE.MeshBasicMaterial({color:def.ring,transparent:true,opacity:.55,depthWrite:false}));
+   new THREE.MeshBasicMaterial({color:def.ring,transparent:true,opacity:.28,depthWrite:false}));
  ring.rotation.x=Math.PI/2;ring.position.y=.045;ring.renderOrder=2;grp.add(ring);
  var items=[];
  for(var i=0;i<24;i++){
@@ -8957,11 +9058,11 @@ function makeHeroAura(heroId){
 function updateHeroAura(aura,t){
  if(!aura)return;
  var lvK=1+Math.min(12,(typeof bestLevel!=='undefined'?bestLevel:1))*.014; // aura evolves with level
- aura.grp.scale.set(lvK,lvK,1);
+ aura.grp.scale.set(lvK*.92,lvK*.92,1);
  var still=REDUCED;
  var pulse=still?1:1+Math.sin(t*2.2)*.045;
  aura.ring.scale.set(pulse,pulse,1);
- aura.ring.material.opacity=still?.4:.55+Math.sin(t*2.2)*.16;
+ aura.ring.material.opacity=still?.22:.3+Math.sin(t*2.2)*.09;
  if(aura.trail){aura.trail.material.opacity=still?.3:.42+Math.sin(t*3.1)*.22;
    aura.trail.rotation.z=.7+Math.sin(t*1.4)*.08;}
  aura.items.forEach(function(it,i){
@@ -9074,10 +9175,9 @@ function makeGroundDisc(){ // stone plaza -> grass, alpha-faded edge melts into 
 }
 function groundModel(g){ // lift so the lowest boot point sits exactly on y=0
  if(!g||!g.userData.isGlb)return 0;
- g.userData.stanceT=1;updateGlbSoldier(g,.016,'Idle',1);g.updateWorldMatrix(true,true);
- var bb=new THREE.Box3(),tmpB=new THREE.Box3();
- g.traverse(function(o){if(o.isMesh&&!(o.userData&&o.userData.isBlob)){tmpB.setFromObject(o);bb.union(tmpB);}});
- var gy=isFinite(bb.min.y)?clamp(-bb.min.y,-.05,.6):0;
+ g.userData.stanceT=1;updateGlbSoldier(g,.016,'Idle',1);
+ var bb=visibleModelBox3(g);
+ var gy=isFinite(bb.min.y)?clamp(-bb.min.y,-.05,1.4):0;
  g.position.y=gy;return gy;
 }
 function makeHeroStage(canvasEl,h,idx){
@@ -9231,7 +9331,6 @@ function makeHeroStage(canvasEl,h,idx){
  /* Real ground under the feet (Mostafa: no rock, but he must STAND
     on something): stone plaza disc + grass surround + path to camera,
     all at y=0 where the boots plant, with a dark contact shadow. */
- sc.add(makeGroundDisc()); // plaza he stands on, faded edge
  var gShadow=new THREE.Mesh(new THREE.CircleGeometry(.66,36),new THREE.MeshBasicMaterial({color:0x041c30,transparent:true,opacity:.52,depthWrite:false}));
  gShadow.rotation.x=-Math.PI/2;gShadow.position.y=.02;gShadow.scale.set(1.15,.82,1);gShadow.renderOrder=2;sc.add(gShadow); // dark contact shadow glued under the boots
  var g=glbReady(h)?makeGlbSoldier('card',h)
@@ -9240,7 +9339,7 @@ function makeHeroStage(canvasEl,h,idx){
  setSoldierGun(g,heroWeaponLv(h.id));
  if(!g.userData.isGlb)poseHeroIdle(g);
  g.traverse(function(o){if(o.isMesh)o.castShadow=false;if(o.userData&&o.userData.isBlob)o.visible=true;}); // blob shadow grounds him; no brim shadow on the face
- if(h.id==='adam')g.scale.set(.99,1.13,.99);else g.scale.set(1.05,1.05,1.05); // Adam taller, adult proportions
+ g.scale.setScalar(1.02); // same display size for every hero
  if(g.userData.gunHolder)g.userData.gunHolder.visible=false;
  if(g.userData.weaponMesh)g.userData.weaponMesh.scale.multiplyScalar(h.id==='sara'?.7:h.id==='adam'?.62:.88);
  sc.add(g);
@@ -9263,8 +9362,10 @@ function paintHeroStage(st){
  var aspect=w/h;
  st.paints=(st.paints||0)+1;
  if(st.model.userData.isGlb&&st.paints<=6){st.model.userData.stanceT=1;updateGlbSoldier(st.model,.016,'Idle',1);} // stance BEFORE framing: raised sword inside frame
- if(!st.frameAspect||Math.abs(aspect-st.frameAspect)>.02||st.paints<=6){st.frame=frameModelBox3(st.camera,st.model,aspect,st.pad||.98);st.frameAspect=aspect;}
+ if(!st.frameAspect||Math.abs(aspect-st.frameAspect)>.02||st.paints<=6){st.frame=frameModelBox3(st.camera,st.model,aspect,st.pad||1.09);st.frameAspect=aspect;}
  else{st.camera.aspect=aspect;st.camera.updateProjectionMatrix();}
+ if(st.frame){st.camera.position.set(0,st.frame.centerY+st.frame.sizeY*.07,-st.frame.dist*stageDrag.zoom);
+   st.camera.lookAt(0,st.frame.centerY,0);}
  var u=st.model.userData;
  if(u.isGlb){
    // every hero card is the real GLB skeleton walking in place,
@@ -9335,7 +9436,7 @@ function updateStagePlate(){
 function selectHero(h,quiet){
  hero=h;
  var _hc=$('heroStageCanvas');if(_hc){_hc.classList.remove('pop');void _hc.offsetWidth;_hc.classList.add('pop');}
- stageDrag.target=Math.round(stageDrag.target/(Math.PI*2))*Math.PI*2;stageDrag.vel=0;
+ stageDrag.target=Math.round(stageDrag.target/(Math.PI*2))*Math.PI*2;stageDrag.vel=0;stageDrag.zoom=1;
  refreshHeroSoldier();
  updateStagePlate();
  var st=heroStages[HEROES.indexOf(hero)];
@@ -9346,7 +9447,7 @@ function stepHero(dir){
  var i=HEROES.indexOf(hero);
  selectHero(HEROES[(i+dir+HEROES.length)%HEROES.length]);
 }
-var stageDrag={rot:0,target:0,vel:0,dragging:false,moved:0,lastX:0,lastT:0};
+var stageDrag={rot:0,target:0,vel:0,dragging:false,moved:0,lastX:0,lastT:0,zoom:1,pointers:{},pinchD:0};
 function buildHeroGrid(){
  var grid=$('heroGrid');grid.innerHTML='';heroStages=[];
  var stageCanvas=$('heroStageCanvas');
@@ -9360,17 +9461,32 @@ function buildHeroGrid(){
    heroStages.push({canvas:stageCanvas,hero:h,idx:i,ready:false,pad:(GLB_HEROES[h.id]&&GLB_HEROES[h.id].stagePad)||.92});
  });
  stageCanvas.style.touchAction='none';stageCanvas.style.cursor='grab';
- stageCanvas.addEventListener('pointerdown',function(e){stageDrag.dragging=true;stageDrag.moved=0;
+ stageCanvas.addEventListener('pointerdown',function(e){
+   stageDrag.pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+   stageDrag.dragging=true;stageDrag.moved=0;
    stageDrag.lastX=e.clientX;stageDrag.lastT=performance.now();stageDrag.vel=0;
+   var pts=Object.values(stageDrag.pointers);
+   if(pts.length===2)stageDrag.pinchD=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
    try{stageCanvas.setPointerCapture(e.pointerId);}catch(_){}});
- stageCanvas.addEventListener('pointermove',function(e){if(!stageDrag.dragging)return;
+ stageCanvas.addEventListener('pointermove',function(e){
+   if(!stageDrag.dragging||!stageDrag.pointers[e.pointerId])return;
+   stageDrag.pointers[e.pointerId]={x:e.clientX,y:e.clientY};
+   var pts=Object.values(stageDrag.pointers);
+   if(pts.length===2){
+     var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+     if(stageDrag.pinchD>0)stageDrag.zoom=clamp(stageDrag.zoom*stageDrag.pinchD/Math.max(20,d),.62,1.5);
+     stageDrag.pinchD=d;stageDrag.moved+=10;return;
+   }
    var dx=e.clientX-stageDrag.lastX;stageDrag.lastX=e.clientX;stageDrag.moved+=Math.abs(dx);
    var now=performance.now(),dtm=Math.max(8,now-stageDrag.lastT);stageDrag.lastT=now;
    stageDrag.target+=dx*.012;stageDrag.vel=dx*.012/(dtm/1000);});
- function stageDragEnd(){if(!stageDrag.dragging)return;stageDrag.dragging=false;
+ function stageDragEnd(e){
+   delete stageDrag.pointers[e.pointerId];
+   if(Object.keys(stageDrag.pointers).length)return;
+   if(!stageDrag.dragging)return;stageDrag.dragging=false;
    if(stageDrag.moved<8){initAudio();openPreview(hero);}}
  stageCanvas.addEventListener('pointerup',stageDragEnd);
- stageCanvas.addEventListener('pointercancel',function(){stageDrag.dragging=false;});
+ stageCanvas.addEventListener('pointercancel',stageDragEnd);
  $('stagePreviewBtn').addEventListener('click',function(){initAudio();openPreview(hero);});
  $('stagePrev').addEventListener('click',function(){stepHero(-1);});
  $('stageNext').addEventListener('click',function(){stepHero(1);});
@@ -10680,7 +10796,6 @@ function initPreview(){
  // open daylight ground to the horizon — no platform, disc or ring
  // under the hero, only his natural contact shadow
  var pvGrass=grassTex.clone();pvGrass.repeat.set(7,7);pvGrass.needsUpdate=true;
- pv.scene.add(makeGroundDisc());
  var pvShadow=new THREE.Mesh(new THREE.CircleGeometry(.66,36),new THREE.MeshBasicMaterial({color:0x041c30,transparent:true,opacity:.52,depthWrite:false}));
  pvShadow.rotation.x=-Math.PI/2;pvShadow.position.y=.02;pvShadow.scale.set(1.15,.82,1);pvShadow.renderOrder=2;pv.scene.add(pvShadow); // dark contact shadow under the boots
  pv.ringGroup=null;
@@ -10700,7 +10815,7 @@ function initPreview(){
    var pts=Object.values(pv.pointers);
    if(pts.length===2){
      var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-     if(pv.pinchD>0)pv.zoom=clamp(pv.zoom*pv.pinchD/Math.max(20,d),1.45,3.9);
+     if(pv.pinchD>0)pv.zoom=clamp(pv.zoom*pv.pinchD/Math.max(20,d),(pv.frameZoom||3.1)*.42,(pv.frameZoom||3.1)*1.18);
      pv.pinchD=d;return;
    }
    var dx=e.clientX-pv.lastX,dy=e.clientY-pv.lastY;
@@ -10717,7 +10832,7 @@ function initPreview(){
  c.addEventListener('pointercancel',endDrag);
  c.addEventListener('wheel',function(e){
    e.preventDefault();
-   pv.zoom=clamp(pv.zoom+(e.deltaY>0?.22:-.22),1.45,3.9);
+   pv.zoom=clamp(pv.zoom+(e.deltaY>0?.22:-.22),(pv.frameZoom||3.1)*.42,(pv.frameZoom||3.1)*1.18);
    pv.idleT=0;
  },{passive:false});
 }
@@ -10733,10 +10848,10 @@ function openPreview(h){
  setSoldierGun(g,heroWeaponLv(h.id));
  if(!g.userData.isGlb)poseHeroIdle(g);
  g.traverse(function(o){if(o.isMesh)o.castShadow=false;if(o.userData&&o.userData.isBlob)o.visible=true;}); // no helmet-brim shadow across the face
- if(h.id==='adam')g.scale.set(.78,.9,.78);else g.scale.set(.84,.84,.84);
+ g.scale.setScalar(.84); // same display size for every hero
  pv.model=g;pv.scene.add(g);groundModel(g);
- var pvFrame=frameModelBox3(pv.camera,g,1,2.7); // whole hero + sword + rock inside the frame
- pv.zoom=clamp(pvFrame.dist,1.9,7);pv.frameZoom=pv.zoom;pv.frameCenterY=pvFrame.centerY;
+ var pvFrame=frameModelBox3(pv.camera,g,1,1.10); // whole hero + sword + rock inside the frame
+ pv.zoom=pvFrame.dist;pv.frameZoom=pv.zoom;pv.frameCenterY=pvFrame.centerY;pv.frameAspect=0;
  $('pvName').textContent=h.name;
  $('pvRole').textContent=h.role+' • '+h.weapon;
  $('pvGold').textContent=fmt(coins);$('pvGem').textContent=fmt(totalStars());
@@ -10839,8 +10954,8 @@ function renderPreview(dt){
  }
  if(pv.model&&Math.abs((w/h)-(pv.frameAspect||0))>.02){
    pv.frameAspect=w/h;
-   var rf=frameModelBox3(pv.camera,pv.model,w/h,2.7);
-   pv.frameZoom=clamp(rf.dist,1.9,7);pv.zoom=pv.frameZoom;pv.frameCenterY=rf.centerY;
+   var rf=frameModelBox3(pv.camera,pv.model,w/h,1.10);
+   pv.frameZoom=rf.dist;pv.zoom=pv.frameZoom;pv.frameCenterY=rf.centerY;
  }
  pv.openT+=dt;pv.idleT+=dt;
  if(!pv.dragging){
@@ -10869,9 +10984,9 @@ function renderPreview(dt){
  }
  // full body at the default distance; pinch/wheel zoom rises to the face
  var baseZoom=pv.frameZoom||3.1;
- var zoomK=clamp((baseZoom-pv.zoom)/1.64,0,1);
- var lookY=lerp(pv.frameCenterY||1.04,1.78,zoomK);
- pv.camera.position.y=lookY+.52+pv.tilt*.85;
+ var zoomK=clamp((baseZoom-pv.zoom)/Math.max(.5,baseZoom*.58),0,1);
+ var lookY=lerp(pv.frameCenterY||1.04,1.62,zoomK);
+ pv.camera.position.y=lookY+.16+pv.tilt*.45;
  pv.camera.position.z=-pv.zoom;
  pv.camera.lookAt(0,lookY,0);
  pv.renderer.render(pv.scene,pv.camera);
@@ -10903,7 +11018,7 @@ window.GAME={get lang(){return LANG;},setLang:setLang,get streetReady(){return O
  get zone(){return ZONES[zoneIdx].name;},get checkpoint(){return checkpointIdx;},get hazards(){return hazards.length;},get specials(){return specials.map(function(sp){return sp.type;});},get bossPhase(){return boss?boss.phase:null;},get weakOpen(){return boss?boss.weakOpen:false;},get gift(){return pendingGift?{coins:pendingGift.coins,claimed:pendingGift.claimed,got:pendingGift.got}:null;},get bloom(){return useBloom;},get casualties(){return casualties.length;},get qualityTier(){return QUALITY.tier;},get devHud(){return devHudOn;},get coneTargets(){return coneTargetCount;},get coneCos(){return CONE_COS;},get fog(){return scene.fog?{type:scene.fog.isFogExp2?'exp2':'linear',density:scene.fog.density||null}:null;},get arch(){return {shadowMap:sun.shadow.mapSize.x,archProps:props.filter(function(p){return p.userData.archParts;}).length,archParts:props.reduce(function(a,p){return a+(p.userData.archParts||0);},0)};},get contactDiscs(){return contactDiscs?contactDiscs.count:0;},get ao(){return AO.on;},get prScale(){return QUALITY.prScale;},get drawCalls(){return renderer.info.render.calls;},get qualityMode(){return QUALITY.mode;},get fps(){return Math.round(QUALITY.fps);},get camDist(){return CAM_DIST;},get camFrame(){return{y:+camera.position.y.toFixed(2),z:+camera.position.z.toFixed(2),fov:+camera.fov.toFixed(1),lookZ:render._lookZ==null?null:+render._lookZ.toFixed(1)};},get previewOpen(){return pv.open;},get previewRot(){return pv.rotY;},
 get sea(){return{visible:seaGroup.visible,grassVisible:grass.visible,foam:seaFoams.length,piers:seaPiers.length,boats:seaBoats.length,flatWater:0,horizon:seaGroup.visible?'open-sea':'land',waveT:+seaUniform.value.toFixed(2)};},
 get vfx(){return{sparks:sparkPool.alive,sparkCap:sparkPool.max,smoke:smokePool.alive,smokeCap:smokePool.max,trails:trailInst?trailInst.count:0,tracers:tracerInst?tracerInst.count:0,fireballs:fireballs.filter(function(f){return f.t<1;}).length,bloom:useBloom,particleMul:+particleMul.toFixed(2)};},get pvZoom(){return{zoom:pv.zoom,frameZoom:pv.frameZoom,centerY:pv.frameCenterY,open:pv.open};},get stageGround(){var st=heroStages[HEROES.indexOf(hero)];var rock=false;if(st&&st.scene)st.scene.traverse(function(o){if(o.userData&&o.userData.isRock)rock=true;});return{rock:rock,modelY:st&&st.model?+st.model.position.y.toFixed(3):null,hero:hero.id,height:GLB_HEROES[hero.id]?GLB_HEROES[hero.id].height:null,epicParts:st&&st.model?st.model.userData.epicBones.length:0};},get heroCardStance(){var st=heroStages[HEROES.indexOf(hero)];return st&&st.model?{hero:st.hero.id,anim:st.model.userData.currentAnim,stance:+(st.model.userData.stance||0).toFixed(2)}:null;},
-get heroComparison(){return heroStages.map(function(st){var d=GLB_HEROES[st.hero.id];return{id:st.hero.id,ready:!!st.ready,glb:!!(st.model&&st.model.userData.isGlb),anim:st.model?st.model.userData.currentAnim:null,stance:st.model?+(st.model.userData.stance||0).toFixed(2):0,stancePose:d?d.stancePose:null,rotY:st.model?+st.model.rotation.y.toFixed(3):null,atlasGrade:HERO_ATLAS_GRADE[st.hero.id]?({adam:1.48,sara:1.66,omar:1.62,layla:1.66}[st.hero.id]||1.4):'pending',pad:d?d.stagePad:null,yaw:d?d.stageYaw:null,weapon:st.model&&st.model.userData.weaponMesh?st.model.userData.weaponMesh.name:null};});},get campaignOpen(){return $('campaignMenu').classList.contains('on');},get allLevelsOpen(){return ALL_LEVELS_OPEN;},get campaignComplete(){return campaignComplete();},get hasNextLevel(){return hasNextLevel();},get nextLevel(){return nextLevelNumber();},get resources(){return{groups:RESOURCE_STATS.groups,geometries:RESOURCE_STATS.geometries,materials:RESOURCE_STATS.materials,textures:RESOURCE_STATS.textures};},get levelStates(){var o=[];for(var L=1;L<=CAMPAIGN_LEVELS;L++)o.push(levelState(L));return o;},get coloniesDestroyed(){var n=0;COLONIES.forEach(function(c,ci){if(colonyDestroyed(ci))n++;});return n;},
+get heroComparison(){return heroStages.map(function(st){var d=GLB_HEROES[st.hero.id];return{id:st.hero.id,ready:!!st.ready,glb:!!(st.model&&st.model.userData.isGlb),anim:st.model?st.model.userData.currentAnim:null,stance:st.model?+(st.model.userData.stance||0).toFixed(2):0,stancePose:d?d.stancePose:null,rotY:st.model?+st.model.rotation.y.toFixed(3):null,atlasGrade:HERO_ATLAS_GRADE[st.hero.id]?({adam:1.48,sara:1.66,omar:1.62,layla:1.66}[st.hero.id]||1.4):'pending',pad:d?d.stagePad:null,yaw:d?d.stageYaw:null,weapon:st.model&&st.model.userData.weaponMesh?st.model.userData.weaponMesh.name:null,frame:st.model?st.model.userData.frameBox||null:null,camZ:st.camera?+st.camera.position.z.toFixed(2):null};});},get campaignOpen(){return $('campaignMenu').classList.contains('on');},get allLevelsOpen(){return ALL_LEVELS_OPEN;},get campaignComplete(){return campaignComplete();},get hasNextLevel(){return hasNextLevel();},get nextLevel(){return nextLevelNumber();},get resources(){return{groups:RESOURCE_STATS.groups,geometries:RESOURCE_STATS.geometries,materials:RESOURCE_STATS.materials,textures:RESOURCE_STATS.textures};},get levelStates(){var o=[];for(var L=1;L<=CAMPAIGN_LEVELS;L++)o.push(levelState(L));return o;},get coloniesDestroyed(){var n=0;COLONIES.forEach(function(c,ci){if(colonyDestroyed(ci))n++;});return n;},
  get rearRead(){var u=soldiers.length?soldiers[0].group.userData:null;
    return{weaponScale:u&&u.weaponMesh?+u.weaponMesh.scale.x.toFixed(2):null,
      weaponGlow:!!(u&&u.weaponGlow&&u.weaponGlow.material.opacity>0),

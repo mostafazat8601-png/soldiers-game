@@ -11984,5 +11984,45 @@ window.addEventListener('load',function(){
  document.head.appendChild(l);
 });
 </script>
+<style id="motionPack">
+/* Merged from Mostafa's uploaded soldiers-game-full.zip (his local build):
+   shine + gentle pulse on the primary actions, staggered entrance for
+   the bottom nav / fighter cards. Scoped so it cannot override the
+   newer screens, and fully off under prefers-reduced-motion. */
+#startBtn,#pvConfirm{position:relative;overflow:hidden;animation:mpPulse 2.2s ease-in-out infinite}
+#startBtn::after,#pvConfirm::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:28%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:mpShine 2.8s infinite;pointer-events:none}
+@keyframes mpPulse{50%{scale:1.03}}
+@keyframes mpShine{0%{left:-40%}45%,100%{left:130%}}
+@keyframes mpIn{from{opacity:0;translate:0 18px}}
+.overlay.on #bottomNav>*,.overlay.on #pvCards>*{animation:mpIn .45s cubic-bezier(.2,1.4,.4,1) backwards}
+#bottomNav>:nth-child(2),#pvCards>:nth-child(2){animation-delay:.06s}
+#bottomNav>:nth-child(3),#pvCards>:nth-child(3){animation-delay:.12s}
+#bottomNav>:nth-child(4),#pvCards>:nth-child(4){animation-delay:.18s}
+#bottomNav>:nth-child(5){animation-delay:.24s}
+.overlay button{transition:transform .12s,filter .12s}
+.overlay button:active{filter:brightness(1.15)}
+@media (prefers-reduced-motion:reduce){
+ #startBtn,#pvConfirm,#startBtn::after,#pvConfirm::after,
+ .overlay.on #bottomNav>*,.overlay.on #pvCards>*{animation:none}
+ .overlay button{transition:none}
+}
+</style>
+<script>/* UI sounds merged from the uploaded build: short synth tones, no
+   files. Respects the game's own mute setting via window.GAME. */
+(function(){var ac=null;
+function tone(f,t,d,v){var o=ac.createOscillator(),g=ac.createGain();o.type='triangle';
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+d);
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('.overlay button');if(!b)return;
+ try{if(window.GAME&&window.GAME.settings&&window.GAME.settings.muted)return;}catch(_){}
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  var t=ac.currentTime;
+  if(b.id==='startBtn'||b.id==='pvConfirm'){[392,523,659].forEach(function(f,i){tone(f,t+i*.08,.18,.12);});}
+  else tone(520,t,.08,.07);
+ }catch(err){}
+},true);})();
+</script>
 </body>
 </html>

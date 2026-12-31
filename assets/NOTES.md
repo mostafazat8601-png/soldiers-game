@@ -413,3 +413,504 @@ gemini-3.1-flash-lite). أخذنا: لون أفتح، تباين أهدى، وق
 - Morning cycle: merged old-good (reference lobby slots, gold start, side rails, bottom nav, strong colours) with new (name/logo, VFX pools, opening hook, map/character systems). Lobby hero grounded on plaza (canvas lowered, sword .62, tip in frame, no rock). Gameplay held-weapon growth capped proportional (1.0->1.48). Character page clean backdrop (hills/buildings/trees decor removed), wider framing pad 1.95.
 - Gemini review attempted 2026-12-31: models list OK (50), ask returned 429 (default) and 503 (flash-lite) — no Gemini verdict this cycle, do not attribute. Own review cycles + screenshots instead.
 - Honest score: 7.8/10 playable prototype (not 9-10: CC0 stylised models ceiling, boss/victory/flame/counter>30 not re-proved this cycle, real iPhone FPS unmeasured).
+
+## Night fit cycle 2026-12-31 (Mostafa full authority)
+- Heroes nav badge clip fixed: bottom/campaign nav padding-top + badge inset inside, z-index above start glow; verified unclipped in mobile probe (home + map).
+- Exact Box3 framing: frameModelBox3 targetFrac. Home hero+weapon = 85% of stage height; fighters stage row 76% x hero .86 = ~65% of screen, name/ability/info strip + picker + actions below, details as overlay sheet behind معلومات. Adam + Sara screenshot-verified full head-to-feet incl weapon, same size; Omar/Layla same code path, not re-screenshot this session (probe timeout in software GL).
+- Map: board clamp(290px,42dvh,400px), stations 64/84px, points x 15-85 so nothing clips board edges; first five stages visible centered without scrolling, small level strip below. All 20 levels still temporarily open (ALL_LEVELS_OPEN=true).
+- Gemini (gemini-3.1-flash-lite, text evidence only) reviewed: strict 6.5/10, weakest asset-style mismatch + unproven device perf. Adopted drag deadzone (home 6px, preview 3px) + gate haptics (navigator.vibrate, reduced-motion respected). Its batching/pooling/dynamic-resolution points already exist in code.
+- Play proof: map -> level 1 started, squad 1, gates +3/+10/+4 ahead, zero console errors, no overflow. Boss/victory loop not re-proved this session; real iPhone FPS still unmeasured.
+- Honest score: Muse 7.9/10 playable prototype, Gemini 6.5/10 text-only. Not 10/10: CC0 stylised heroes vs detailed monsters ceiling + unmeasured real-device performance.
+
+## Night cycle 2026-12-31 (Omar/Layla + PBR + Adam restyle, Mostafa full authority)
+- Omar/Layla screenshot-verified BOTH screens (390x844): home full
+  head-to-feet uncropped, fighters ~65% with name/ability/info +
+  picker below. Bug fixed: openPreview never scaled the display
+  weapon when the GLB was already ready (fighters axe/staff were
+  screen-eating); central displayWeaponScale adam .7/sara .7/
+  omar .74/layla .72 on every display path. Omar stance arm 1.14,
+  Layla 1.1 (weapon held up). Detail pass display/leader only:
+  Omar fur mantle/pauldrons, war strap, chief medallion+gem, belt;
+  Layla hat star (moved onto cone after forehead miss), brooch,
+  robe trim, glowing book runes. Contact shadow lighter/smaller.
+- Free-model research: rejected Grab3D barbarian (31MB, ~800k tris)
+  and rigid no-skeleton city mage (breaks smooth grounded walking);
+  KayKit CC0 rigs kept and enhanced instead. No paid asset.
+- Balance: Sara dmg 2.1->2.0, Omar speed .88->.92, Layla dmg .82/
+  rate 1.32/speed 1.10 (hero DPS multipliers ~1.08-1.10 all).
+- Perf/smoothness: display renderers pixelRatio cap 2->1.6 phone;
+  dynamic resolution now recovers upward gradually when fps>=57
+  and p95<18 (was down-only). Quality tiers/pooling/LOD untouched.
+- PBR lighting (performance first): HDR PMREM env (sun card
+  RGB 7/6.2/4.6 + warm/cool bounce cards, scene envIntensity .58,
+  stage/preview .42), physical categories (blade metal .55/shield
+  .45/helmet .4, cloth rough .84-.86, skin .55, wood/leather .58),
+  roughness maps on metal/asphalt/stone, generic mat() env response
+  from roughness/metalness, PCFSoft shadows with phone map KEPT
+  1024 (1536 tried then reverted: no device measure to justify),
+  tighter shadow frustum, exposure 1.28, fog .0022, no white haze.
+  Before/after: home audits/2026-12-31T01-26-24Z-509243954/
+  screenshot-mobile.png -> observe-002.png; gameplay observe-016
+  (01-15 audit) -> observe-011/018/026 (01-26 audit, flame+boss).
+  Software GL skips ENV_TEX, so env reflections are not visible in
+  audit screenshots; real-device look still unverified.
+- Adam radical restyle (Mostafa: style rejected): removed boxy
+  pectoral plates/layered pauldrons/angry brow/box plume/fauld/
+  greave/cheek slabs; balanced bone proportions (head .56, chest
+  1.07, upper leg 1.16, foot .85), natural face, one soft pauldron,
+  small emblem, softer narrower cape, shield .6/sword .86, stance
+  sword readable, NO dark disc (blob off on display, contact
+  shadow .3 opacity), aura sparkles kept, description = sword+
+  shield front-line knight. Before: audits/2026-12-31T01-56-38Z-
+  180515768/observe-001 (home) + observe-002 (fighters). After:
+  observe-009 (home), observe-008 (fighters), observe-010 (game).
+- Full loop play-proved 390x844 (software WebGL): L1 squad 1->33
+  (counter past 30), gates incl +10/-3, gift crate seen, weapon
+  pistol->SMG->shotgun->sniper->flame lv5 real flame, boss King of
+  Bats 40,151->0 (phases 1/3->3/3, aggregated damage -604/-1358),
+  victory 3 stars, gift +165 claimed (coins 278->443), level 2
+  starts squad 1. Deliberate loss L20 via -22 gate squad 0,
+  retry clean squad 1. Map first five centered visible, all 20
+  levels still temporarily open (ALL_LEVELS_OPEN=true).
+- Gemini (gemini-3.1-flash-lite, text evidence only): 7.5/10,
+  weakest = unmeasured real-iPhone FPS/thermals/memory, next =
+  stress test on iPhone 12+ with flame/boss particles.
+- Honest score: Muse 8.0/10 playable prototype. Not 9-10: CC0
+  stylised ceiling + real iPhone performance unmeasured.
+
+- AAA brief stages (Mostafa, in order, no rebuild): (1) audit/protect —
+  existing systems kept, all 20 levels still temporarily open;
+  (2) characters — Adam softer: smaller head/helmet/shield/sword,
+  longer legs, slimmer torso/arms, narrower shorter cape, soft sash +
+  rosette over the red badge, gentler atlas grade; (3) skeletal
+  animation — knight stride matched to ground speed (runRef 11.6),
+  0.26s crossfades, slower stance ease; (4) VFX/motion — gentler
+  lane lean, fewer particles; (5) PBR/env/camera — existing PBR kept,
+  Adam satin materials retained; (6) UI/UX — trick gate label now
+  reads ⚠ ×2; (7) gameplay logic — trick x2 guaranteed once per
+  level on EVERY stage kind (snow/chain/bridge/fork previously
+  overrode that segment), halves squad, trickLast recorded and
+  exposed via GAME.trick (lane/z/before/after); zero-squad loss
+  guard in addSoldiers so no path leaves a zombie run; retry =
+  startLevel resets squad/distance/trick counters; (8) mobile perf —
+  phone pixel-ratio cap 1.5, particle budget down, prop distance
+  82m, boss GLB parse deferred off the start tap; (9) assets — no
+  new assets, existing CC0/free-licensed GLBs only; (10) tests —
+  build + audit pass, lobby screenshots desktop/mobile, language
+  toggle probed live. NOT proven this round: entering the trick
+  gate and loss/retry by actual play (probe start-click timed out
+  >30s in software WebGL, game did not start in that session), and
+  real-iPhone FPS/thermals. Gemini (gemini-3.1-flash-lite, text
+  evidence only): strict 6.5/10, weakest = start-up stability in
+  software WebGL. Honest Muse score: 7.9/10 playable prototype —
+  not AAA, CC0 stylised ceiling + unmeasured device performance.
+  Remaining: play-prove trick entry + loss/retry on a real device
+  or faster GL, iPhone FPS/thermal stress test, then balance.
+
+## AAA deep cycle 2026-12-31 (Mostafa full authority, no rebuild)
+- Perf measured deeper: perfSnapshot += frameMaxMs, jank33 (missed
+  30Hz frames), renderer memory (geometries/textures/programs),
+  heapMB where exposed; dev HUD shows them. Existing caps kept:
+  phone pixelRatio 1.5 tier2, shadow map 1024 phone, one dynamic
+  flash light, bloom desktop-only, dynamic resolution + tier step.
+- Footfall sync: runPhase PI-crossings drive leader step sound
+  (sndStep existed but was never called) + pooled dust puffs at the
+  feet, tier/reduced-motion gated, FEEL.footSteps counter.
+- Auto-pause on visibilitychange/blur during play/boss (resume is
+  always the player's tap); GAME.autoPauses counter.
+- Prop silhouette range extended past detail range (detail/cast
+  already LOD off far) so buildings/trees no longer pop at propDist
+  in near-unfogged daylight. Fog unchanged (.0022, no white haze).
+- Home hero framing .85 -> .87 of stage height (critic confirmed
+  full/large/uncropped on mobile); fighters ~65% and map first-five
+  unchanged. All 20 levels still temporarily open, no ally monster.
+- FULL LOOP PLAY-PROVED 390x844 (software WebGL, screenshots in
+  audits/2026-12-31T02-35-32Z + 02-47-35Z): start 1 hero, first gate
+  shot-grown squad 1->8, true x2 8->16, trick x2 entered 22->11
+  (16+6 then halved, orange warning), gift crate collected in-run,
+  weapon pistol->SMG->shotgun->sniper while firing, counter past 30
+  (peak 42), aggregated damage floats (-447/-646/-668), boss King
+  of Bats 36,680 -> phases 1/3,2/3,3/3 -> 0, victory 3 stars,
+  boss gift +165 claimed (coins 117->286) into level 2 squad 1,
+  deliberate loss on L2 (trick entered, squad 0, loss screen),
+  retry clean (L2 restart, squad 1->2, weapon carried).
+- NOT proven: real-iPhone FPS/thermals/memory (software GL only,
+  start/gift clicks time out in probe settle though they land),
+  footstep audio audibility, auto-pause trigger on a real device.
+- Honest score: Muse 8.0/10 playable prototype. Weakest point:
+  unmeasured real-device performance + CC0 stylised model ceiling.
+
+## Deep cycle 2026-12-31 (Mostafa full authority + AAA brief, no rebuild)
+- Simulation substeps: gameplay dt > 1/30 integrates in up to 3 equal
+  slices (total time unchanged, stops slicing on end state) so gates/
+  contacts/projectiles cannot tunnel on a hitching phone. GAME.sim
+  counters (frames/substeps/maxSub/lastDt/lastSub).
+- Characters: boss hit-squash (xz +5%, y -7% at hitFlash peak, origin
+  at feet so grounded), reduced-motion exempt. GAME.bossSquash.
+- Environments: one-draw biome ambient motes (90 cap, 45 mid tier,
+  off low tier + reduced-motion): pollen/sand/embers/spores/snow/sea
+  spray colours per biome in applyEnv, streaming past the squad.
+  GAME.ambient. NOT visually verified: software-GL audit is tier 0,
+  which hides them by design; real-GPU look unconfirmed.
+- VFX: pooled fireballs 16->24, impact flashes 10->18, same single
+  instanced draw each; GAME.vfx exposes caps + active impacts.
+- UI/accessibility: visible :focus-visible ring, native Enter/Space
+  on focused buttons (gameplay shortcuts no longer swallow them),
+  hero canvas tabindex/role=button with arrows + Enter/Space,
+  Escape closes preview/map/shop, global reduced-motion calming.
+- Verified: node --check OK; build + audit pass, zero console errors,
+  mobile lobby intact; probe Enter started level 1 (keyboard path),
+  squad 1->8 via gates, coins/weapon XP/aggregated damage/loss float,
+  x2 gate ahead, zero console errors. Boss squash + ambient motes
+  not screenshot-verified this cycle; real iPhone FPS/thermals still
+  unmeasured. All 20 levels still temporarily open, no ally monster,
+  free only.
+- Gemini (gemini-3.1-flash-lite, text evidence only): strict 7.8/10,
+  weakest = unverified on target hardware, next = iPhone profiling.
+- Honest score: Muse 8.0/10 playable prototype. Not 9-10: CC0
+  stylised ceiling + unmeasured real-device performance.
+
+## Authority cycle 2026-12-31 (characters/environments/UI/performance/motion + map dock)
+- Map correction (Mostafa): selected level/colony card is now the last,
+  compact bottom dock under navigation; language pill moved above nav.
+  First colony board and all five stations fully visible on 390x844;
+  card no longer covers the map. Play from the dock verified.
+- Characters/motion: clamped secondary body/weapon lag for leader/front
+  rank from lane velocity, damped, reduced-motion exempt; display heroes
+  decay to neutral. FEEL.weaponLag exposed.
+- Environments: instanced natural horizon silhouettes per biome
+  (dunes/peaks/spires; city/factory skyline only there; bridge open sea)
+  plus 84 instanced road-edge guide posts with biome glow colours,
+  hidden on low tier. FEEL.horizon*/guide* exposed. Software-GL tier 0
+  hides guide posts, so real-GPU look still needs device confirmation.
+- UI/motion: transform/opacity screen settle + button press feedback,
+  boss phase ticks, circular cooldown sweeps for ability/grenade/rocket
+  updated only on rounded-bucket change.
+- Performance: style-material application signature-cached; identical
+  style/outfit/tier/hit/halo states skip emissive rewrites.
+  FEEL.styleApplies/styleSkips exposed; leader tier braces corrected.
+- Verified: node --check OK; audits pass, zero artifact console errors,
+  mobile overflow 0; probe map screenshot + Play started level 1,
+  squad grew through gates (+9 float), pause screen intact. Extended
+  probe play timed out in software WebGL, so boss/win/loss loop was not
+  re-proved this cycle (proved in prior cycles). Real iPhone FPS,
+  thermals, memory and touch remain unmeasured. All 20 levels still
+  temporarily open, one-hero start, no ally monster, free only.
+- Gemini (gemini-3.1-flash-lite, text evidence only, did not see/play):
+  strict 7.5/10; weakest = monolithic index.html; next = resource
+  chunking/asset manager.
+- Honest score: Muse 8.1/10 playable prototype. Not 9-10: CC0 stylised
+  ceiling + unmeasured real-device performance.
+
+## Authority cycle 2026-12-31 (danger clarity + music + audio perf, map dock kept)
+- Map: selected level/colony card STAYS the compact dock at the very
+  bottom under navigation (Mostafa correction preserved, screenshot
+  390x844: first colony board + all five stations fully visible, card
+  at y~770, map uncovered). Dock meta now shows biome icon + colony
+  n/4, shortened so nothing truncates.
+- Danger clarity: squad counter pulses red only after the squad grew
+  (maxSquad>5) then fell to <=5 — never at the one-hero start (critic
+  P1 fixed + verified). One warning banner+vibration per level when it
+  falls to <=3 after reaching >=8: pick a +N gate. FEEL.dangerWarns.
+- Music: quiet heroic A-minor triangle arpeggio + bass root over the
+  war drum during play; boss drops an octave. FEEL.musicNotes.
+- Performance: noiseSnd buffers cached by duration bucket (shooting
+  allocated a fresh AudioBuffer per volley before). No visual cost.
+- Verified: node --check OK; build+audit pass, zero artifact console
+  errors, mobile overflow 0; probe 390x844 map screenshot + Play from
+  the bottom dock started level 1 squad 1, gates +4/+9/+3 ahead, no
+  false danger pulse. Full boss/win/loss loop NOT re-proved this cycle
+  (proved in prior cycles, mechanics untouched); real iPhone FPS/
+  thermals/memory/touch still unmeasured. All 20 levels still
+  temporarily open, one-hero start, no ally monster, free only.
+- Honest score: Muse 8.1/10 playable prototype. Not 9-10: CC0 stylised
+  ceiling + unmeasured real-device performance.
+
+## OpenCode report merge + full-loop proof 2026-12-31 (Mostafa full authority)
+- Verified in source (report only, his code never arrived): guaranteed
+  trick x2 once/round on every stage kind, fixed under fire, orange
+  frame + down chevron + ⚠ label, halves on entry; +1 grows by shots
+  to +6 cap (cap=v+5); -N melts by shots through 0 to +1; gate absorbed
+  on arrival (done/absorbed, hidden, never passes through); level-state
+  reset in startLevel; end-loop watchdog; gateValues syntax valid
+  (node --check OK); language pill top:59px scale(.46) clear of hero
+  head (390x844 screenshot); unified navy/gold HUD.
+- Implemented this cycle: central closeAllScreens() — shop/map/fighters/
+  end/pause/settings/toMenu/startLevel each close every other overlay
+  (no stacked screens); trick chance in classic layout .45 -> .36
+  (guarantee kept); startLevel also resets kills/shake/slowmo/flash/
+  hit-stop/bossDieT/fireT; GAME.screens + GAME.trickChance exposed.
+- FULL LOOP PLAY-PROVED 390x844 (software WebGL, audits/2026-12-31T04-07-52Z):
+  lobby Adam full/uncropped, fighters ~65%, map 5 stations + level dock
+  at very bottom, all 20 levels open; L1 squad 1, centre gate shot-grown
+  +5->+7, squad 7, true gold x2 centre, trick ⚠x2 orange seen and dodged
+  to +4, counter past 30 (31/38/45/50), gift crate collected, weapon
+  pistol->SMG->shotgun while firing, aggregated damage (-304/-640/-1503),
+  boss King of Bats 36,724 -> phases 1/3,2/3,3/3 -> 0, victory 3 stars,
+  gift +165 (coins 179->344 via next-level claim), L2 starts squad 1.
+  L2 trick entered 26->13 (-13 float), +1 gate shot-grown to +6, flame
+  lv5 real flame, rockets lv6. Deliberate loss L20: trick 2->1, squad 0,
+  loss screen, retry clean L20 squad 1. Zero console errors.
+- NOT proven: real iPhone FPS/thermals/memory/touch (software GL only;
+  start/gift clicks sometimes time out in probe settle), -20 melt and
+  +1->+6 cap exact endpoints by play (+6 seen, melt code-verified),
+  audio audibility. No new features this cycle per night directive.
+- Honest score: Muse 8.1/10 playable prototype. Not 10/10: CC0 stylised
+  model ceiling + unmeasured real-device performance. Free only, no
+  ally monster, all 20 levels still temporarily open, nothing published.
+
+## Authority cycle 2026-12-31 (feel/grounding/reward, Mostafa full authority)
+- Bug fixed: ability slow-mo was swallowed by a trailing comment
+  (`moveslowmoT=...` never ran); now slowmoT .42 on every special.
+  FEEL.abilitySlowmos.
+- Lobby + fighters preview grounding: flat .3-opacity circle replaced
+  by two-layer soft radial contact shadow (shadowTex wide + tight
+  core at the soles); hero stands on the plaza, no disc, no float.
+- Squad counter pops on every gain (green swell) / loss (red dip),
+  transform-only, 180ms throttle, reduced-motion exempt.
+  FEEL.counterPops.
+- Combo milestones (every 25) now visible: 🔥 ×N +coins float +
+  coin flight + pickup sound (bonus was silent before).
+  FEEL.comboRewards.
+- Victory stars pop in one by one (CSS stagger .28s, reduced-motion
+  off). FEEL.starPops. Level-1 hint pulses and stays 7s or until
+  first lane change (was fixed 3s).
+- Verified: node --check OK; build + audit pass, zero console
+  errors, mobile overflow 0; probe 390x844 lobby Adam full/grounded,
+  Enter started L1 squad 1, hint pill visible, gates +4/+6/+3,
+  squad 1->5, coins 6, weapon pistol->SMG Lv2, ability banner fired.
+  Full boss/win/loss loop NOT re-proved this cycle (proved previous
+  cycle, mechanics untouched); real iPhone FPS/thermals/memory/touch
+  still unmeasured. All 20 levels still temporarily open, one-hero
+  start, no ally monster, free only, nothing published.
+- Honest score: Muse 8.2/10 playable prototype. Not 10/10: CC0
+  stylised model ceiling + unmeasured real-device performance.
+
+## Authority cycle 2026-12-31 (real quests/rank/squad + full loop proof)
+- Dead-end buttons fixed: المهام/الترتيب/الأصدقاء (lobby + map nav) were
+  banner-only; now one navy/gold panel, three tabs. Quests = 8 session
+  objectives fed by real counters (kills/gates/best squad/boss kills/
+  wins/gold earned) with claimable once-only gold rewards and a live
+  badge count. Rank = title by stars, campaign stars /60, best level,
+  upgrade power /54, colonies fallen, per-colony star bars. Squad =
+  lead hero, session stats, six upgrade tracks, open-heroes button.
+  Session-only label kept; reset clears session quests too.
+  closeAllScreens + Escape integrated; ar/en dictionary entries added;
+  GAME.quests exposed. Number direction fixed for RTL (ltr numerals).
+- Audio/motion: distinct victory fanfare + defeat sting (sndWin/
+  sndLose in endScreen); boss phase 2/3 camera push-in (bossCamT).
+- FULL LOOP PLAY-PROVED 390x844 (software WebGL, audits/
+  2026-12-31T05-24-14Z): L1 start squad 1, gates grew squad (10 seen,
+  best 24), trick x2 banner entered (20->10, orange, distinct), true
+  gold x2 later 1->2 on L2 and L20 (fixed, never rises), weapon
+  pistol->SMG->shotgun->sniper->flame lv5 while firing, aggregated
+  damage (-515/-1,490/-1,656), boss King of Bats 33,385 -> 26,927 ->
+  11,922 (2/3) -> 0 (3/3) while squad fell 18->10 to its attacks,
+  victory 3 stars, kills 52, gift +165 claimed (coins 259->424),
+  L2 starts squad 1. Quest panel after play: kills 54, gates 8,
+  bestSquad 24, bosses 1, gold 428, wins 1, badge 2; claimed +40
+  (428->468) and +80 (468->548), gold quest then ready 500/500.
+  Map dock at very bottom preserved; L20 selected from map, deliberate
+  loss squad 0, loss screen, retry clean L20 squad 1. Zero console
+  errors throughout.
+- NOT proven this cycle: true counter past 30 (best squad this run 24;
+  proved 42/50 in prior cycles, code untouched), in-run gift crate
+  pickup (boss gift proved), real iPhone FPS/thermals/memory/touch,
+  audio audibility. All 20 levels still temporarily open, one-hero
+  start, no ally monster, free only, nothing published.
+- Honest score: Muse 8.2/10 playable prototype. Not 10/10: CC0
+  stylised model ceiling + unmeasured real-device performance.
+
+## Authority cycle 2026-12-31 (help + settings + loss tip, Mostafa full authority)
+- How-to-play: ❓ إزاي تلعب in pause/settings opens a 6-card navy/gold
+  panel (move, gates incl. gold x2 vs orange trick, formations,
+  abilities, boss weak point, upgrades) with sticky back button,
+  closeAllScreens + Escape integrated, ar/en dictionary entries.
+- Settings: 🎵 music on/off gates the drum/arpeggio scheduler;
+  📳 vibration on/off gates all haptics via buzz(). Session-only.
+  GAME.settings exposed.
+- Loss tip: end screen shows one specific 💡 hint from the actual
+  run (trick gate last / boss still strong / close boss / small
+  squad / weak weapon / formation advice); hidden on victory.
+- Bug fixed: Continue did nothing when settings were opened from
+  the lobby; now it closes back to the lobby.
+- Verified: node --check OK; build+audit pass x2, zero console
+  errors, mobile overflow 0; probe 390x844 settings -> toggles off
+  (screenshot changed) -> help panel screenshot -> sticky back ->
+  pause -> Continue closed to lobby -> Enter started L1, squad
+  1->10, gates +9 ahead, HUD live. Loss tip code-verified, not
+  play-proved this cycle; full loop proved prior cycle, mechanics
+  untouched. Real iPhone FPS/thermals/memory/touch unmeasured.
+  All 20 levels still temporarily open, one-hero start, no ally
+  monster, free only, nothing published.
+- Honest score: Muse 8.2/10 playable prototype. Not 10/10: CC0
+  stylised model ceiling + unmeasured real-device performance.
+
+## Authority cycle 2026-12-31 (run report + session records, full-loop proof)
+- End screen now reports the real run: kills, biggest squad (was
+  current squad), coins, best combo (tracked before, never shown),
+  measured run time (runT ticked only in playing/boss), weapon
+  name+level reached. Session records: best combo + fastest win in
+  rank tab, 🏆 new-record note on the end screen when beaten.
+  ar/en dictionary entries added; GAME.runReport exposed.
+- FULL LOOP PLAY-PROVED 390x844 (software WebGL, audits/
+  2026-12-31T06-30-32Z): L1 squad 1, gates grew squad 9->17->22->
+  31->40, gold x2 seen, orange trick ⚠x2 seen and dodged, squad
+  37->73 through the golden gate, true counter past 30 (83 max),
+  weapon pistol->SMG->shotgun->sniper while firing, aggregated
+  damage (-83/-1,387/-1,721), boss King of Bats 30,928 -> 26,713
+  (1/3) -> 12,096 (2/3) -> 2,171 (3/3) -> 0, victory 3 stars,
+  report kills 34 / max squad 83 / coins 132 / combo x8 / time
+  1:16 / sniper 4, gift +165 claimed (132->297), L2 starts squad
+  1. Rank tab shows best combo x0 / fastest win — before the run.
+  Map dock at very bottom preserved, L20 selected from map,
+  deliberate loss via trick lane (tip named the trick gate),
+  loss report time 0:12, retry from scratch clean L20 squad 1.
+  Zero artifact console errors (one audit-capture 409 on
+  monster-ghost.glb, capture-host conflict, game unaffected).
+- NOT proven: real iPhone FPS/thermals/memory/touch/audio
+  (software GL only). All 20 levels still temporarily open, one-
+  hero start, no ally monster, free only, nothing published.
+- Honest score: Muse 8.2/10 playable prototype. Not 10/10: CC0
+  stylised model ceiling + unmeasured real-device performance.
+
+## AAA Graphics Overhaul brief (ChatGPT master prompt) 2026-12-31
+- Audit first: existing PBR ARCH buildings (inset glass, balconies,
+  AC, shopfronts), PMREM IBL, PCFSoft shadows, contact-disc AO,
+  shader sea, pooled VFX, auto-quality + perf HUD already shipped in
+  earlier cycles; this round closed the remaining brief gaps only,
+  no rebuild, no white haze/fog added (Mostafa rule kept).
+- Sky/environment: flat gradient plane + 2 sun sprites replaced by a
+  shader sky dome (zenith/mid/horizon gradient, layered sun halo +
+  disc, faint cirrus, 1 draw). applyEnv recolours it per biome
+  (desert horizon warms from fog tint, caves deepen); dome follows
+  camera x. GAME.sky exposed.
+- Quality presets Low/Medium/High/Ultra/Cinematic (+Auto): Ultra =
+  pr cap 1.75 phone/2 desktop, 2048 shadows on phones, propDist 96,
+  particles .7, anisotropy 16 via TEX_REGISTRY; Cinematic = pr 2,
+  propDist 110, particles .85, bloom+grade composer also on phones
+  (opt-in only). Auto/High phone caps unchanged for thermals.
+  GAME.gfx exposes mode/tier/pr/shadow/propDist/particles/bloom/
+  grade/anisotropy/textures.
+- Post: ShaderPass colour grade after OutputPass (saturation,
+  contrast, warm highlights, cool shadows, soft vignette), strength
+  .55 High / .8 Ultra / 1 Cinematic; bloom strength/radius/threshold
+  scale per preset. Direct-renderer phones untouched.
+- Buildings/materials: ARCH.glassDark (deep reflective unlit glass)
+  + ARCH.curtain (fabric) join the PBR palette; windows now roll
+  warm-lit/dark/sky glass with curtains or blinds behind some panes
+  (instanced, no new programs beyond 2 shared materials); recessed
+  double entrance door + handles + twin lanterns; base AO contact
+  pool per building (CONTACT_MAX 176->224) so towers stay grounded
+  on the low tier with sun shadows off.
+- Water: sea shader gains grazing-angle sky reflection (fresnel by
+  view distance) + roughness variation from wave bands/foam so sun
+  glitter polishes and roughens with the waves. Still zero CPU cost.
+- Camera: look target leads into lane changes (playerVelX), damped
+  as before; animation systems untouched.
+- Verified: node --check OK both inline scripts; build+audit pass,
+  zero console errors, mobile overflow 0; probe 390x844 lobby Adam
+  full, settings shows 6 quality presets in two rows, Cinematic
+  selected then back to Auto, Enter started L1 squad 1, gates ahead,
+  squad 1->10 + coins, building facade/balcony/awning visible, sky
+  gradient with no haze. Start-button click timed out in software-GL
+  probe settle (known), Enter path worked.
+- NOT proven: real iPhone FPS/thermals/memory/touch, Cinematic
+  composer cost on a real phone (software GL never runs it), grade/
+  bloom look on real GPU, bridge sea fresnel screenshot this round,
+  full boss/win/loss loop (proved prior cycles, mechanics untouched).
+  All 20 levels still temporarily open, one-hero start, no ally
+  monster, free only, nothing published.
+- Honest score: Muse 8.2/10 playable prototype. Not AAA photoreal:
+  CC0 stylised model ceiling + unmeasured real-device performance.
+
+## OpenCode next steps + Antigravity fixes 2026-12-31
+- Trick gate: guaranteed from segment idx>=2 (75% in player's lane
+  at spawn), counters (trickSpawned/trickGates/trickLast/
+  trickLastSeg/currentSegIdx/spawnGate._n) reset every start/retry.
+  Bullets never target trick/mul/risk gates (targetList + hitGate
+  guard); halving is safe (keep=max(1,ceil(squad/2)), one hero
+  stays one); trick banner is top priority. Extra tricks max 2/run,
+  >=6 segments apart.
+- + gate cap unified: GATE_ADD_GROWTH=5, gateAddCap(v)=v+5 at spawn
+  and on sub->add flip; documented in How to Play (AR+EN);
+  GAME.gateDetails exposes baseV/cap, GAME.gateAddGrowth=5.
+- Snow hazard: new ice patch (blue slick, cracks, snow banks, cyan
+  warning ring, snowflake label) replaces pit/spikes on snow
+  stages; grounded entry slips (-1 soldier, shake, slowmo), jump
+  clears it. GAME.hazardTypes exposed.
+- iPhone readiness: pixelRatio hard cap 2 in applyQuality; shadow
+  map <=1024 on touch/coarse pointers in every preset (2048 only
+  non-touch desktop >=620px at tier 2); overscroll none,
+  touch-callout none, touch-action none on game/hero/preview
+  canvases + ability/rocket/bomb/formation/pause/sound buttons
+  (overlays keep pan-y scroll). GAME.iphoneCaps exposes live values.
+- Screens: SCREEN_IDS + closeAllScreens(except) cover preview/
+  campaign/shop/end/pause/quest/help; GAME.screens lists open ones.
+  GLB heroes idle-load with <=3 retries; opaque screens pause the
+  main scene render; dead hero-stage scenery build removed.
+- Checkpoint saves/restores formation, cooldowns, shield/rage, run
+  time, best combo, trick state, spawn flags and RNG state;
+  restore only from gameover, regenerates post-checkpoint segments,
+  clears transient battle UI. gameOver only from playing/boss.
+- Play-proved 390x844 (software WebGL probe, NOT iPhone): all
+  screens (lobby/heroes/map bottom-docked card/ranking/quests/
+  friends/shop/settings/help with +5 cap text) no overlap/overflow;
+  L2 snow trick spawned early centre, stayed fixed under fire while
+  side + gate grew, entered 8->4 with red trick banner; +2 gate
+  grew to +7 and stopped (cap); loss before checkpoint with trick
+  tip, retry restarted clean squad 1; second run avoided trick,
+  checkpoint saved, ice patch slipped 14->13 with slip text, squad
+  counter reached 48, boss Horned Ogre 32,401 and dropping.
+  Earlier same cycle L1: Sara run, trick 15->8, weapon flame Lv5,
+  boss King of Bats 34,021->0, 3-star win, gift +165.
+- NOT proven: checkpoint restore button in live play (run reached
+  boss instead of losing after checkpoint; restore is code+audit
+  verified only), real iPhone FPS/thermals/touch/memory, GLB look
+  on device. Audit pass, zero game console errors, mobile
+  overflow 0 (Google Fonts failure = audit egress lockdown).
+  All 20 levels still temporarily open, one-hero start, no ally
+  monster, free only, nothing published or spent.
+- Honest score: Muse 8.2/10 playable prototype (OpenCode report
+  scored its own build 8.0/10). Not 10/10: free low-poly model
+  ceiling + unmeasured real-device performance.
+
+## Fighter model-size calculation fix + GitHub assets check 2026-12-31
+- Root cause (Claude warning): `visibleModelBox3` mixed coordinate
+  spaces. `SkinnedMesh.applyBoneTransform` returns a mesh-local
+  skinned point, but the old code treated it as world space while
+  rigid weapon/cape/hat parts were measured through `matrixWorld`.
+  The inflated/mixed box shrank fighters differently on the home
+  stage (root scale 1.02) and fighters screen (root scale .84).
+- Fix: skinned points now pass through `o.matrixWorld` before
+  entering the box (same as the monster measure), so both screens
+  share one true rendered-size measure including root scale,
+  weapon, shield, cape, hat and plume. `frameModelBox3` centers
+  the camera in world space and exposes size/fracX/fracY;
+  `groundModel` is idempotent in world units; hero normalization
+  also measures true world height. Home target is 85% of stage;
+  fighters target is 86% of the 76% stage (~65% of screen), width
+  capped at 92% for the 360 rotation sweep. `GAME.previewFrame`
+  exposes the fighters frame box.
+- Play-verified 390x844 (software WebGL probe, NOT iPhone): Adam,
+  Sara, Omar and Layla all complete/uncropped on BOTH home and
+  fighters screens (sword tip, crossbow tip, axe/shield and hat
+  inside frame); Omar chosen, level 1 started, centre gate grew
+  +6 -> +9 under fire, squad reached 11 with coins/weapon XP
+  moving. Zero console errors; audit pass, mobile overflow 0.
+- ZIP/assets: `soldiers-game-latest.zip` was unzipped and compared:
+  42 asset files, binaries identical to the current artifact
+  `assets/` (only NOTES.md newer here). Remote branch
+  `animation-upgrade` still has only 4 text files under `assets/`
+  (NOTES.md, store-kit.md, icon JSON, three.min.js); the complete
+  ZIP remains on the branch as 13 base64 parts + manifest
+  (sha256 34652213...be0). Direct binary upload is not supported
+  by the GitHub connector (UTF-8 snapshot only), and creating a
+  one-shot unpack workflow was refused: 403 Resource not
+  accessible by integration (no workflows permission). So the
+  binary assets folder is NOT yet unpacked on GitHub; it needs a
+  local `git push` of the unzipped `assets/` or GitHub web upload
+  by Mostafa. Nothing published or paid.
+- Honest score: Muse 8.2/10 playable prototype (unchanged).
+  Weakest points: free low-poly model ceiling, unmeasured real
+  iPhone performance, and the GitHub binary-assets gap above.

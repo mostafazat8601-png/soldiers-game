@@ -769,9 +769,12 @@ html[dir="ltr"] .howto,html[dir="ltr"] .objResult,html[dir="ltr"] .setRow{text-a
 
 /* ===== compact one-screen character + map (Mostafa / ChatGPT critique) ===== */
 #previewMenu{overflow:hidden}
-#previewMenu .panel{height:100%;max-width:620px;display:grid;gap:8px;
- grid-template-columns:1.02fr .98fr;grid-template-rows:auto minmax(0,1fr) auto auto auto auto;
- grid-template-areas:"top top" "stage card" "cards cards" "anim anim" "actions actions" "lang lang"}
+#previewMenu .panel{height:100%;max-width:620px;display:grid;gap:6px;
+ grid-template-columns:1fr;grid-template-rows:auto 65% auto auto auto auto;
+ grid-template-areas:"top" "stage" "card" "cards" "actions" "lang"}
+#pvInfoBtn{margin:4px auto 0;padding:5px 18px;border-radius:999px;border:2px solid #ffc531;
+ background:rgba(8,20,36,.85);color:#ffe9bd;font-weight:900;font-size:13px;cursor:pointer}
+#previewCanvas{background:transparent!important}
 #previewMenu .pvTop{grid-area:top}
 #previewMenu .pvStage{grid-area:stage;margin:0;min-height:0}
 #previewCanvas{width:100%!important;height:100%;aspect-ratio:auto}
@@ -969,8 +972,55 @@ html[dir="ltr"] #previewMenu .pvCard,html[dir="ltr"] #previewMenu .pvActions,htm
 }
 
 /* lobby grounding: hero feet down on the plaza, whole figure fits */
-#heroStageCanvas{width:min(100%,520px);height:98%;bottom:-20%}
-@media (max-height:740px){#heroStageCanvas{bottom:-12%}}
+#heroStageCanvas{width:min(100%,560px);height:122%;bottom:-22%;background:transparent!important}
+@media (max-height:740px){#heroStageCanvas{bottom:0}}
+
+/* ===== fighter display final (Mostafa): home 85% full, fighters 65% ===== */
+#previewMenu .panel{grid-template-columns:1fr!important;
+ grid-template-rows:auto minmax(0,1fr) auto auto auto auto!important;
+ grid-template-areas:"top" "stage" "card" "cards" "actions" "lang"!important}
+#previewMenu .pvStage{position:relative;min-height:0}
+#previewCanvas{background:transparent!important}
+/* ===== map final: full-screen vertical scroll, all regions ===== */
+#campList{overflow-y:auto!important;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;
+ display:block!important;padding-bottom:10px}
+#campList .colony{display:flex!important;flex-direction:column;margin:0 0 18px}
+.mapBoard{height:400px;min-height:400px;position:relative;overflow:hidden}
+.mapBoard:before{content:"☁️ ☁️";position:absolute;top:8px;left:0;font-size:34px;opacity:.85;
+ animation:cloudDrift 16s linear infinite alternate;pointer-events:none;z-index:1}
+.mapBoard:after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;z-index:1;
+ background:linear-gradient(180deg,transparent,rgba(46,168,255,.45));
+ animation:waterShimmer 3.2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(180px)}}
+@keyframes waterShimmer{from{opacity:.45}to{opacity:.9}}
+.mapDecor{animation:decorSway 3.6s ease-in-out infinite alternate;filter:drop-shadow(0 6px 4px rgba(20,50,30,.35))}
+@keyframes decorSway{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.station{width:72px;height:72px;font-size:31px;z-index:3}
+.station.bossStation{width:96px;height:96px;font-size:44px;border-color:#ffd94d;
+ box-shadow:0 12px 0 -3px rgba(90,40,0,.9),0 0 34px rgba(255,90,40,.75),0 18px 28px rgba(60,20,0,.5)}
+.station .stHero{position:absolute;top:-34px;right:-16px;width:38px;height:38px;border-radius:50%;
+ object-fit:cover;object-position:50% 10%;border:3px solid #ffc531;background:#12334d;
+ animation:heroBob .9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes heroBob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.station.justUnlocked{animation:unlockPop .8s ease}
+@keyframes unlockPop{0%{transform:translate(-50%,-50%) scale(.6) rotate(-8deg)}
+ 60%{transform:translate(-50%,-50%) scale(1.25) rotate(4deg)}
+ 100%{transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.mapBoard:before,.mapBoard:after,.mapDecor,.station .stHero{animation:none}}
+
+/* map level card: small bottom strip only, map fills the screen */
+#campPanel{position:sticky;bottom:0;z-index:6;margin-top:4px}
+.cpCard{padding:6px 10px!important;border-radius:16px!important;gap:8px!important}
+.cpImg{display:none!important}
+#campPanel .cpTitle{font-size:16px!important;line-height:1.25}
+#campPanel .cpMeta{font-size:11.5px!important;line-height:1.45}
+.cpRewardsLab{display:none!important}
+.cpRewards{margin-top:3px!important;gap:4px!important}
+.cpRewards span{padding:2px 4px!important;font-size:12px!important;border-radius:9px!important}
+#campPlayBtn{min-height:46px!important;font-size:19px!important;margin-top:5px!important}
+.colonyHead{padding:5px 9px!important;margin-bottom:5px!important}
+.colonyThumb{width:42px!important;height:36px!important;font-size:22px!important}
+.colonyName{font-size:17px!important}
 </style>
 </head>
 <body>
@@ -1081,10 +1131,13 @@ html[dir="ltr"] #previewMenu .pvCard,html[dir="ltr"] #previewMenu .pvActions,htm
       <div class="pvCrown" aria-hidden="true">👑</div>
       <h2 id="pvName"></h2>
       <p id="pvRole"></p>
+      <button id="pvInfoBtn" aria-label="معلومات">ℹ️ معلومات</button>
+      <div id="pvDetails" style="display:none">
       <p id="pvDesc"></p>
       <div id="pvStats"></div>
       <div class="pvSkillsLab">المهارات</div>
       <div class="pvSkills" id="pvSkills"></div>
+      </div>
     </div>
     <div id="pvCards" role="group" aria-label="اختر بطلك"></div>
     <div class="seg" id="pvAnimControls" style="display:none" aria-label="حركة البطل">
@@ -4748,19 +4801,19 @@ var GLB_HEROES={
  adam:{file:'assets/hero-knight.glb',status:'idle',gltf:null,height:2.12,shadowR:.58,
    show:['2H_Sword','Rectangle_Shield'],
    hide:['1H_Sword','1H_Sword_Offhand','Badge_Shield','Round_Shield','Spike_Shield'],
-   modelName:'Knight',stagePad:2.08,stageYaw:0,stancePose:{arm:1.02,wrist:-.7,wristZ:-1.9,chest:0}},
+   modelName:'Knight',stagePad:2.5,stageYaw:0,stancePose:{arm:1.02,wrist:-.7,wristZ:-1.9,chest:0}},
  sara:{file:'assets/hero-rogue.glb',status:'idle',gltf:null,height:1.8,shadowR:.46,
    show:['1H_Crossbow'],
    hide:['2H_Crossbow','Knife','Knife_Offhand','Throwable'],
-   modelName:'Rogue_Hooded',stagePad:1.2,stageYaw:0,stancePose:{arm:.95,wrist:-.6,chest:0}},
+   modelName:'Rogue_Hooded',stagePad:2.08,stageYaw:0,stancePose:{arm:.95,wrist:-.6,chest:0}},
  omar:{file:'assets/hero-barbarian.glb',status:'idle',gltf:null,height:1.8,shadowR:.58,
    show:['1H_Axe','Barbarian_Round_Shield'],
    hide:['1H_Axe_Offhand','2H_Axe','Mug'],
-   modelName:'Barbarian',stagePad:1.2,stageYaw:0,stancePose:{arm:.9,wrist:-.65,chest:0}},
+   modelName:'Barbarian',stagePad:2.08,stageYaw:0,stancePose:{arm:.9,wrist:-.65,chest:0}},
  layla:{file:'assets/hero-mage.glb',status:'idle',gltf:null,height:1.8,shadowR:.48,
    show:['2H_Staff','Spellbook_open'],
    hide:['1H_Wand','Spellbook'],
-   modelName:'Mage',stagePad:1.22,stageYaw:0,stancePose:{arm:1.0,wrist:-.7,chest:0}}
+   modelName:'Mage',stagePad:2.08,stageYaw:0,stancePose:{arm:1.0,wrist:-.7,chest:0}}
 };
 var GLB_ANIM_MAP={Walk:'Walking_A',Run:'Running_A',Idle:'Idle',Hit:'Hit_A'}; // KayKit fallback clips
 /* Mixamo motion retargeted offline onto the KayKit bone names and
@@ -5381,10 +5434,10 @@ function replacePreviewWithGlb(){
  g.traverse(function(o){if(o.isMesh)o.castShadow=false;});
  if(g.userData.gunHolder)g.userData.gunHolder.visible=false;
  if(g.userData.weaponMesh)g.userData.weaponMesh.scale.multiplyScalar(pv.hero.id==='sara'?.7:pv.hero.id==='adam'?.62:.88); // whole sword inside the frame
- if(pv.hero.id==='adam')g.scale.set(.94,1.08,.94);
+ if(pv.hero.id==='adam')g.scale.set(.78,.9,.78);else g.scale.set(.84,.84,.84);
  pv.model=g;pv.scene.add(g);groundModel(g);
- var pvFrame2=frameModelBox3(pv.camera,g,1,1.16);
- pv.zoom=clamp(pvFrame2.dist,1.9,3.9);pv.frameZoom=pv.zoom;pv.frameCenterY=pvFrame2.centerY;
+ var pvFrame2=frameModelBox3(pv.camera,g,1,2.7);
+ pv.zoom=clamp(pvFrame2.dist,1.9,7);pv.frameZoom=pv.zoom;pv.frameCenterY=pvFrame2.centerY;
  var note=$('pvModelNote');if(note)note.innerHTML=glbModelNoteText(pv.hero);
  renderPreview(0);
 }
@@ -8716,11 +8769,11 @@ function buildCampaignMap(){
      var stars=starsByLevel[L]||0;
      var isCurrent=(L===nextCampaignLevel()&&st==='open');
      var icon=st==='locked'?'🔒':st==='done'?'✅':MAP_LEVEL_ICONS[i-1];
-     html+='<button class="station '+st+(isCurrent?' current':'')+'" data-level="'+L+'" '+
+     html+='<button class="station '+st+(isCurrent?' current':'')+(i===5?' bossStation':'')+'" data-level="'+L+'" '+
        'style="left:'+pts[i-1][0]+'%;top:'+pts[i-1][1]+'%" '+
        'aria-label="مستوى '+L+' '+levelName(L)+(st==='locked'?' 🔒':st==='done'?' ✅':'')+'">'+
        '<span class="stStars" aria-hidden="true">'+'★'.repeat(stars)+'<i>'+'★'.repeat(Math.max(0,3-stars))+'</i></span>'+
-       (isCurrent?'<span class="stFlag">🚩</span>':'')+
+       (isCurrent?'<span class="stFlag">🚩</span><img class="stHero" src="assets/hero-'+hero.id+'.webp" alt="">':'')+
        icon+'<span class="stNum">'+L+'</span></button>';
    }
    html+='</div>';
@@ -8755,6 +8808,9 @@ function showColony(ci){
    el.classList.toggle('active',parseInt(el.dataset.colony,10)===ci);});
  $('campList').querySelectorAll('.colonyTabs button').forEach(function(b){
    b.classList.toggle('on',parseInt(b.dataset.colony,10)===ci);});
+ var target=$('campList').querySelector('.colony[data-colony="'+ci+'"]');
+ var list=$('campList');
+ if(target&&list&&list.scrollTo)list.scrollTo({top:Math.max(0,target.offsetTop-70),behavior:'smooth'});
 }
 function selectCampLevel(L,btn){
  campSelected=L;
@@ -9012,7 +9068,7 @@ function makeGroundDisc(){ // stone plaza -> grass, alpha-faded edge melts into 
    g.fillStyle=j%3?'rgba(70,150,60,.5)':'rgba(180,235,140,.55)';
    g.fillRect(256+Math.cos(ja)*jr,256+Math.sin(ja)*jr,5,3);}
  var tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
- var m=new THREE.Mesh(new THREE.CircleGeometry(6.2,56),
+ var m=new THREE.Mesh(new THREE.CircleGeometry(3.4,56),
    new THREE.MeshStandardMaterial({map:tex,transparent:true,roughness:.95,depthWrite:false}));
  m.rotation.x=-Math.PI/2;m.position.y=0;m.renderOrder=1;return m;
 }
@@ -10677,10 +10733,10 @@ function openPreview(h){
  setSoldierGun(g,heroWeaponLv(h.id));
  if(!g.userData.isGlb)poseHeroIdle(g);
  g.traverse(function(o){if(o.isMesh)o.castShadow=false;if(o.userData&&o.userData.isBlob)o.visible=true;}); // no helmet-brim shadow across the face
- if(h.id==='adam')g.scale.set(.94,1.08,.94);else g.scale.set(1.0,1.0,1.0);
+ if(h.id==='adam')g.scale.set(.78,.9,.78);else g.scale.set(.84,.84,.84);
  pv.model=g;pv.scene.add(g);groundModel(g);
- var pvFrame=frameModelBox3(pv.camera,g,1,1.95); // whole hero + sword + rock inside the frame
- pv.zoom=clamp(pvFrame.dist,1.9,5.4);pv.frameZoom=pv.zoom;pv.frameCenterY=pvFrame.centerY;
+ var pvFrame=frameModelBox3(pv.camera,g,1,2.7); // whole hero + sword + rock inside the frame
+ pv.zoom=clamp(pvFrame.dist,1.9,7);pv.frameZoom=pv.zoom;pv.frameCenterY=pvFrame.centerY;
  $('pvName').textContent=h.name;
  $('pvRole').textContent=h.role+' • '+h.weapon;
  $('pvGold').textContent=fmt(coins);$('pvGem').textContent=fmt(totalStars());
@@ -10736,6 +10792,12 @@ function stepPreview(dir){
  openPreview(HEROES[(i+dir+HEROES.length)%HEROES.length]);
  tone(660,880,.08,'sine',.06);
 }
+$('pvInfoBtn').addEventListener('click',function(){
+ var d=$('pvDetails');var open=d.style.display==='none';
+ d.style.display=open?'block':'none';
+ $('pvInfoBtn').textContent=open?'ℹ️ إخفاء':'ℹ️ معلومات';
+ tone(660,880,.08,'sine',.06);
+});
 $('pvPrev').addEventListener('click',function(){stepPreview(-1);});
 $('pvNext').addEventListener('click',function(){stepPreview(1);});
 $('pvAnimControls').addEventListener('click',function(e){
@@ -10777,15 +10839,15 @@ function renderPreview(dt){
  }
  if(pv.model&&Math.abs((w/h)-(pv.frameAspect||0))>.02){
    pv.frameAspect=w/h;
-   var rf=frameModelBox3(pv.camera,pv.model,w/h,1.95);
-   pv.frameZoom=clamp(rf.dist,1.9,5.4);pv.zoom=pv.frameZoom;pv.frameCenterY=rf.centerY;
+   var rf=frameModelBox3(pv.camera,pv.model,w/h,2.7);
+   pv.frameZoom=clamp(rf.dist,1.9,7);pv.zoom=pv.frameZoom;pv.frameCenterY=rf.centerY;
  }
  pv.openT+=dt;pv.idleT+=dt;
  if(!pv.dragging){
    pv.targetRotY+=pv.vel*dt;   // inertia, dt-scaled: same spin at 60/120Hz
    pv.vel*=Math.exp(-3.2*dt);
    // face first, then a slow smooth 360° turntable; any drag pauses it
-   if(pv.openT>1.8&&pv.idleT>2.8&&Math.abs(pv.vel)<.05)pv.targetRotY+=dt*.30;
+   if(pv.openT>6&&pv.idleT>6&&Math.abs(pv.vel)<.05)pv.targetRotY+=dt*.30;
  }
  if(pv.ringGroup)pv.ringGroup.rotation.y+=dt*.45;
  pv.rotY=damp(pv.rotY,pv.targetRotY,6.5,dt||.016);
@@ -10840,7 +10902,7 @@ window.GAME={get lang(){return LANG;},setLang:setLang,get streetReady(){return O
  get distance(){return Math.round(distance);},get bruteIntroduced(){return bruteIntroduced;},get crates(){return crates.filter(function(c){return !c.dead;}).length;},get magnetCrates(){return crates.filter(function(c){return !c.dead&&c.magnet>0;}).length;},get giftsCollected(){return giftsCollected;},get heroStages(){return heroStages.length;},get heroStagesPainted(){return heroStages.filter(function(st){return st.painted;}).length;},get eliteWarned(){return eliteWarned;},get barrels(){return barrels.filter(function(b){return !b.dead;}).map(function(b){return Math.ceil(b.hp);});},
  get zone(){return ZONES[zoneIdx].name;},get checkpoint(){return checkpointIdx;},get hazards(){return hazards.length;},get specials(){return specials.map(function(sp){return sp.type;});},get bossPhase(){return boss?boss.phase:null;},get weakOpen(){return boss?boss.weakOpen:false;},get gift(){return pendingGift?{coins:pendingGift.coins,claimed:pendingGift.claimed,got:pendingGift.got}:null;},get bloom(){return useBloom;},get casualties(){return casualties.length;},get qualityTier(){return QUALITY.tier;},get devHud(){return devHudOn;},get coneTargets(){return coneTargetCount;},get coneCos(){return CONE_COS;},get fog(){return scene.fog?{type:scene.fog.isFogExp2?'exp2':'linear',density:scene.fog.density||null}:null;},get arch(){return {shadowMap:sun.shadow.mapSize.x,archProps:props.filter(function(p){return p.userData.archParts;}).length,archParts:props.reduce(function(a,p){return a+(p.userData.archParts||0);},0)};},get contactDiscs(){return contactDiscs?contactDiscs.count:0;},get ao(){return AO.on;},get prScale(){return QUALITY.prScale;},get drawCalls(){return renderer.info.render.calls;},get qualityMode(){return QUALITY.mode;},get fps(){return Math.round(QUALITY.fps);},get camDist(){return CAM_DIST;},get camFrame(){return{y:+camera.position.y.toFixed(2),z:+camera.position.z.toFixed(2),fov:+camera.fov.toFixed(1),lookZ:render._lookZ==null?null:+render._lookZ.toFixed(1)};},get previewOpen(){return pv.open;},get previewRot(){return pv.rotY;},
 get sea(){return{visible:seaGroup.visible,grassVisible:grass.visible,foam:seaFoams.length,piers:seaPiers.length,boats:seaBoats.length,flatWater:0,horizon:seaGroup.visible?'open-sea':'land',waveT:+seaUniform.value.toFixed(2)};},
-get vfx(){return{sparks:sparkPool.alive,sparkCap:sparkPool.max,smoke:smokePool.alive,smokeCap:smokePool.max,trails:trailInst?trailInst.count:0,tracers:tracerInst?tracerInst.count:0,fireballs:fireballs.filter(function(f){return f.t<1;}).length,bloom:useBloom,particleMul:+particleMul.toFixed(2)};},get stageGround(){var st=heroStages[HEROES.indexOf(hero)];var rock=false;if(st&&st.scene)st.scene.traverse(function(o){if(o.userData&&o.userData.isRock)rock=true;});return{rock:rock,modelY:st&&st.model?+st.model.position.y.toFixed(3):null,hero:hero.id,height:GLB_HEROES[hero.id]?GLB_HEROES[hero.id].height:null,epicParts:st&&st.model?st.model.userData.epicBones.length:0};},get heroCardStance(){var st=heroStages[HEROES.indexOf(hero)];return st&&st.model?{hero:st.hero.id,anim:st.model.userData.currentAnim,stance:+(st.model.userData.stance||0).toFixed(2)}:null;},
+get vfx(){return{sparks:sparkPool.alive,sparkCap:sparkPool.max,smoke:smokePool.alive,smokeCap:smokePool.max,trails:trailInst?trailInst.count:0,tracers:tracerInst?tracerInst.count:0,fireballs:fireballs.filter(function(f){return f.t<1;}).length,bloom:useBloom,particleMul:+particleMul.toFixed(2)};},get pvZoom(){return{zoom:pv.zoom,frameZoom:pv.frameZoom,centerY:pv.frameCenterY,open:pv.open};},get stageGround(){var st=heroStages[HEROES.indexOf(hero)];var rock=false;if(st&&st.scene)st.scene.traverse(function(o){if(o.userData&&o.userData.isRock)rock=true;});return{rock:rock,modelY:st&&st.model?+st.model.position.y.toFixed(3):null,hero:hero.id,height:GLB_HEROES[hero.id]?GLB_HEROES[hero.id].height:null,epicParts:st&&st.model?st.model.userData.epicBones.length:0};},get heroCardStance(){var st=heroStages[HEROES.indexOf(hero)];return st&&st.model?{hero:st.hero.id,anim:st.model.userData.currentAnim,stance:+(st.model.userData.stance||0).toFixed(2)}:null;},
 get heroComparison(){return heroStages.map(function(st){var d=GLB_HEROES[st.hero.id];return{id:st.hero.id,ready:!!st.ready,glb:!!(st.model&&st.model.userData.isGlb),anim:st.model?st.model.userData.currentAnim:null,stance:st.model?+(st.model.userData.stance||0).toFixed(2):0,stancePose:d?d.stancePose:null,rotY:st.model?+st.model.rotation.y.toFixed(3):null,atlasGrade:HERO_ATLAS_GRADE[st.hero.id]?({adam:1.48,sara:1.66,omar:1.62,layla:1.66}[st.hero.id]||1.4):'pending',pad:d?d.stagePad:null,yaw:d?d.stageYaw:null,weapon:st.model&&st.model.userData.weaponMesh?st.model.userData.weaponMesh.name:null};});},get campaignOpen(){return $('campaignMenu').classList.contains('on');},get allLevelsOpen(){return ALL_LEVELS_OPEN;},get campaignComplete(){return campaignComplete();},get hasNextLevel(){return hasNextLevel();},get nextLevel(){return nextLevelNumber();},get resources(){return{groups:RESOURCE_STATS.groups,geometries:RESOURCE_STATS.geometries,materials:RESOURCE_STATS.materials,textures:RESOURCE_STATS.textures};},get levelStates(){var o=[];for(var L=1;L<=CAMPAIGN_LEVELS;L++)o.push(levelState(L));return o;},get coloniesDestroyed(){var n=0;COLONIES.forEach(function(c,ci){if(colonyDestroyed(ci))n++;});return n;},
  get rearRead(){var u=soldiers.length?soldiers[0].group.userData:null;
    return{weaponScale:u&&u.weaponMesh?+u.weaponMesh.scale.x.toFixed(2):null,

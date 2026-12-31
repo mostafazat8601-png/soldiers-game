@@ -445,3 +445,9 @@ gemini-3.1-flash-lite). أخذنا: لون أفتح، تباين أهدى، وق
   ceiling, real iPhone FPS/thermals unmeasured, loss/retry not
   re-proved this cycle. All 20 levels still open; free/licensed only;
   no ally monsters; no redesign; repo stays private.
+- Fighter display final: home Adam pad 2.5 (same size as others, full
+  head-to-foot + sword, grounded plaza); fighters screen hero full,
+  name + ability line + info button (details hidden) + choose cards,
+  drag 360 / pinch zoom / idle breathing; map vertical scroll all
+  regions, big numbered nodes, boss node larger, hero badge on
+  current, clouds/water/decor motion, small bottom level card.

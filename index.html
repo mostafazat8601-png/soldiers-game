@@ -7808,7 +7808,7 @@ function updateGlbMonster(e,dt){
    if((visual==='iceBrute'||visual==='shadowStalker'||visual==='orc')&&p.z>-17)slot='run';
    if(visual==='ghost'&&p.z>-24)slot='run';
    var ref=slot==='run'?(def.runRef||2.7):(def.walkRef||1.5);
-   setMonsterAnim(e.group,slot,.12,clamp(e.walk/ref,.55,1.8));
+   setMonsterAnim(e.group,slot,.12,clamp((e.walk/ref)*(e.stepRate||1),.55,1.8));
  }
  /* Far monsters do not need a 60Hz mixer; accumulate real dt so the
     gait phase and ground speed stay honest when they arrive. */
@@ -8031,14 +8031,14 @@ function poseEnemy(e,t,dt){
    return;
  }
  var speed=e.type==='runner'||e.type==='crawler'?11.5:e.type==='brute'?5.2:e.type==='armored'?5.8:e.type==='jumper'?9:7;
- var ph=t*speed+e.seed;
+ var ph=t*speed*(e.stepRate||1)+e.seed; // own tempo per monster
  var s1=Math.sin(ph),s2=Math.sin(ph+Math.PI);
  var amp=e.type==='brute'||e.type==='armored'?.46:e.type==='crawler'?.82:.62;
  u.legL.hip.rotation.x=s1*amp;u.legR.hip.rotation.x=s2*amp;
  u.legL.knee.rotation.x=Math.max(0,-s1)*.95+.08;
  u.legR.knee.rotation.x=Math.max(0,-s2)*.95+.08;
  u.body.position.y=Math.abs(Math.cos(ph))*.055;
- u.body.rotation.z=Math.sin(ph)*.07;
+ u.body.rotation.z=Math.sin(ph)*(e.sway||.07);
  u.body.rotation.x=e.type==='crawler'?.52:e.type==='jumper'?.3:.14;
  if(e.type==='summoner'){u.armR.sh.rotation.x=-2.45+Math.sin(ph*.7)*.25;u.body.rotation.y=Math.sin(ph*.5)*.16;}
  if(e.type==='armored')u.body.rotation.y=Math.sin(ph)*.07;
@@ -9033,7 +9033,7 @@ function explodeAt(x,y,z,radius,dmg,light){
  }
  if(dmg>0){
    for(var ei=0;ei<enemies.length;ei++){var e=enemies[ei];
-     if(!e.dead&&Math.hypot(e.group.position.x-x,e.group.position.z-z)<radius+.5)damageEnemy(e,dmg);}
+     if(!e.dead&&Math.hypot(e.group.position.x-x,e.group.position.z-z)<radius+.5+((e.scaleMul||1)-1)*.45)damageEnemy(e,dmg);}
    for(var ci2=0;ci2<crates.length;ci2++){var c=crates[ci2];
      if(!c.dead&&Math.hypot(c.group.position.x-x,c.group.position.z-z)<radius+.6)damageCrate(c,dmg);}
    for(var si2=0;si2<specials.length;si2++){var sp=specials[si2];
@@ -9043,7 +9043,7 @@ function explodeAt(x,y,z,radius,dmg,light){
 }
 
 /* ================= Entities ================= */
-function enemyHpBase(){return 26*Math.pow(1.115,level-1)*(1+Math.min(squad,30)*.065);} // stronger monsters each level; upgrade tracks keep pace // +10%/level; lighter since gifts/gates now grow the squad slower
+function enemyHpBase(){return 20*Math.pow(1.115,level-1)*(1+Math.min(squad,30)*.065);} // task 3: 26->20 balances the 6-wide waves + 50% bodies // stronger monsters each level; upgrade tracks keep pace // +10%/level; lighter since gifts/gates now grow the squad slower
 /* Four enemy roles, truly different in behaviour and silhouette,
    introduced gradually: fast from level 1, armored from level 2,
    ranged (holds its firing line and shoots) from level 3, and the
@@ -9097,7 +9097,10 @@ function spawnEnemy(x,z,type,opts){
  var visualType=monsterVisualFor(type,opts);
  if(visualType)loadGlbMonster(visualType); // lazy: first need starts the fetch
  var visualDef=visualType?GLB_MONSTERS[visualType]:null;
- var scaleMul=(opts&&opts.scaleMul?opts.scaleMul:(type==='brute'?1.5:1))*(1+Math.min(.3,(level-1)*.035)); // monsters grow with levels
+ /* Task 3: ordinary monsters are 50% bigger (brutes were already 1.5);
+    they still grow a bit with the level on top of that */
+ var COMMON_SCALE=1.5;
+ var scaleMul=(opts&&opts.scaleMul?opts.scaleMul:(type==='brute'?1.5:(type==='trooper'?1:COMMON_SCALE)))*(1+Math.min(.3,(level-1)*.035)); // troopers are human-sized, not monsters
  if(visualDef&&visualDef.enemyScale)scaleMul*=visualDef.enemyScale;
  dmg+=Math.floor(level/3); // and hit harder, gradually (L3 +1, L6 +2...)
  walk*=1+Math.min(.3,(level-1)*.035); // and close in faster each level
@@ -9174,7 +9177,7 @@ function spawnEnemy(x,z,type,opts){
  bar.position.y=visualDef?(visualDef.height+(visualDef.floatY||0)+.32):(type==='brute'?3.15:type==='bat'?3.35:type==='bomber'?3.35:type==='summoner'?3.25:type==='crawler'?1.65:type==='trooper'?2.45:2.25);
  bar.visible=false;var barY=bar.position.y; // instanced bar appears on first damage
  g.add(bar);
- var e={group:g,type:type,visualType:isGlbMonster?visualType:null,glb:isGlbMonster,miniBoss:!!(opts&&opts.miniBoss),attackCd:rand(.8,2.2),attackT:0,hitReactT:0,hp:hp,maxHp:hp,dmg:dmg,walk:walk,r:r,scaleMul:scaleMul,scaleY:scaleY,seed:rand(0,10),shootT:rand(1.5,2.7),hitFlash:0,dead:false,dying:0,kb:0,barFg:fg,bar:bar,barY:barY,barShown:false,armor:type==='armored'?.55:type==='orc'?.35:type==='brute'?.3:0,role:role,shapeMul:shapeMul,dashT:0,dashCd:rand(1.2,2.4),braceT:0,braceCd:rand(2,3.4),strafeX:x,jumpT:rand(.5,1.4),leapT:0,summonT:rand(2.2,3.6),side:opts&&opts.side?opts.side:0,baseX:x};
+ var e={group:g,type:type,visualType:isGlbMonster?visualType:null,glb:isGlbMonster,miniBoss:!!(opts&&opts.miniBoss),attackCd:rand(.8,2.2),attackT:0,hitReactT:0,hp:hp,maxHp:hp,dmg:dmg,walk:walk,r:r,scaleMul:scaleMul,scaleY:scaleY,seed:rand(0,10),shootT:rand(1.5,2.7),hitFlash:0,dead:false,dying:0,kb:0,barFg:fg,bar:bar,barY:barY,barShown:false,armor:type==='armored'?.55:type==='orc'?.35:type==='brute'?.3:0,role:role,shapeMul:shapeMul,dashT:0,dashCd:rand(1.2,2.4),braceT:0,braceCd:rand(2,3.4),strafeX:x,jumpT:rand(.5,1.4),leapT:0,summonT:rand(2.2,3.6),side:opts&&opts.side?opts.side:0,baseX:x,stepRate:.86+((rand(0,1))*0.28),sway:.035+(rand(0,1))*0.05}; // per-monster step timing + sway
  enemies.push(e);return e;
 }
 function makeLabelSprite(scaleW){
@@ -9739,7 +9742,7 @@ function spawnSegment(z){
  }else if(kind==='rescue'){
    var rl=sPick([-1,0,1]);
    spawnSpecial('prisoner',laneX(rl),z);
-   spawnEnemyRow(z-6,mixedRow('zombie',5,progress,0));
+   spawnEnemyRow(z-6,mixedRow('zombie',6,progress,0));
  }else if(kind==='nest'){
    spawnSpecial('nest',laneX(sPick([-1,0,1])),z);
    spawnEnemyRow(z-7,['crawler','zombie','jumper','zombie','crawler','runner']);
@@ -9759,11 +9762,11 @@ function spawnSegment(z){
  }else if(kind==='barrels'){
    var bl=sShuffle([-1,0,1]).slice(0,2);
    spawnBarrel(laneX(bl[0]),z);spawnBarrel(laneX(bl[1]),z-4.5);
-   spawnEnemyRow(z-8,mixedRow('zombie',5,progress,0));
+   spawnEnemyRow(z-8,mixedRow('zombie',6,progress,0));
  }else if(kind==='troopers'||kind==='troopersEasy'){
    var rows=kind==='troopersEasy'?1:2+Math.min(1,Math.floor(level/2));
    for(var r=0;r<rows;r++)
-     spawnEnemyRow(z-r*2.6,mixedRow('trooper',kind==='troopersEasy'?4:6,progress,r));
+     spawnEnemyRow(z-r*2.6,mixedRow('trooper',kind==='troopersEasy'?6:6,progress,r)); // task 3: wave 4 -> 6
  }else{
    var count=(kind==='enemies2'?11:8)+Math.min(4,level-1);
    var perRow=6,rowsE=Math.ceil(count/perRow);
@@ -11772,7 +11775,7 @@ function targetList(){
    var t=TARGET_SCRATCH[n];t.kind=kind;t.ref=ref;t.side=side;t.x=x;t.y=y;t.z=z;
    list[n++]=t; // list is truncated below; the pool itself never is
  }
- enemies.forEach(function(e){if(!e.dead&&e.group.position.z<-0.4&&e.group.position.z>-62)push('enemy',e,null,e.group.position.x,e.visualType&&GLB_MONSTERS[e.visualType]?(GLB_MONSTERS[e.visualType].height*(e.scaleMul||1)*.56+(GLB_MONSTERS[e.visualType].floatY||0)):(e.type==='bat'?2.35:e.type==='spider'?.7:e.type==='orc'?1.45:e.type==='crawler'?.78:e.type==='summoner'?1.65:1.25),e.group.position.z);});
+ enemies.forEach(function(e){if(!e.dead&&e.group.position.z<-0.4&&e.group.position.z>-62)push('enemy',e,null,e.group.position.x,e.visualType&&GLB_MONSTERS[e.visualType]?(GLB_MONSTERS[e.visualType].height*(e.scaleMul||1)*.56+(GLB_MONSTERS[e.visualType].floatY||0)):((e.type==='bat'?2.35:e.type==='spider'?.7:e.type==='orc'?1.45:e.type==='crawler'?.78:e.type==='summoner'?1.65:1.25)*(e.scaleMul||1)),e.group.position.z);});
  crates.forEach(function(c){if(!c.dead&&c.group.position.z<-0.4&&c.group.position.z>-62)push('crate',c,null,c.group.position.x,.85,c.group.position.z);});
  barrels.forEach(function(b){if(!b.dead&&b.group.position.z<-0.4&&b.group.position.z>-62)push('barrel',b,null,b.group.position.x,.7,b.group.position.z);});
  gates.forEach(function(g){
@@ -12447,6 +12450,7 @@ function update(dt){
    var eRoleShp=e.shapeMul||[1,1,1];
    e.group.scale.set(eScale*eShp[0]*eRoleShp[0]*(1+aimK*.035),eScale*(e.scaleY||1)*eShp[1]*eRoleShp[1]*(1-hitK*.09-aimK*.028),eScale*eShp[2]*eRoleShp[2]*(1+aimK*.035)); // hit squash + ranged wind-up read in the body
    e.group.rotation.x=e.dashT>0?.3:e.braceT>0?-.12:0; // fast leans into the dash, armored leans back behind the plate
+   if(e.glb&&!e.dead)e.group.rotation.z=Math.sin(timeNow*(2.1*(e.stepRate||1))+e.seed)*(e.sway||.05); // slight sway, own tempo per monster
    if(e.type==='spitter'&&level>=ROLE_UNLOCK.ranged&&p.z<-7&&p.z>-42&&state!=='bossdying'){
      e.shootT-=dt;
      if(e.shootT<.45&&e.shootT>0&&Math.random()<dt*8)
@@ -12472,7 +12476,8 @@ function update(dt){
        }
      }
    }
-   if(p.z>=-.3&&playerY<.95&&Math.abs(p.x-player.x)<Math.min(formationHalf(),1.55)+.35){
+   var reachIn=.3+((e.scaleMul||1)-1)*.30; // bigger body touches the squad earlier
+   if(p.z>=-reachIn&&playerY<.95&&Math.abs(p.x-player.x)<Math.min(formationHalf(),1.55)+.35){
      e.dead=true;disposeRigGroup(e.group);
      burst(p.x,1.1,0,0x8fae4c,16,4.5,.65,8,2);
      /* one contact hit per beat: a whole row arriving together can
@@ -13577,7 +13582,7 @@ window.GAME={get lang(){return LANG;},setLang:setLang,get streetReady(){return O
  get seed(){return missionSeed;},get runCounter(){return runCounter;},
  get segmentPlan(){return segmentPlan.slice();},
  get firstGate(){return firstGateOptions?firstGateOptions.map(function(o){return{t:o.t,v:o.v};}):null;},
- get enemyTypes(){return enemies.filter(function(e){return !e.dead;}).map(function(e){return e.type+(e.scaleMul&&e.scaleMul<1.4&&e.type==='brute'?'-small':'');});},get enemyRoles(){return enemies.filter(function(e){return !e.dead;}).map(function(e){return e.role+':'+e.type;});},get powerups(){return powerups.map(function(pu){return pu.kind;});},get dmgBoostT(){return +dmgBoostT.toFixed(2);},get shieldT(){return +shieldT.toFixed(2);},get roleUnlock(){return ROLE_UNLOCK;},
+ get enemyTypes(){return enemies.filter(function(e){return !e.dead;}).map(function(e){return e.type+(e.scaleMul&&e.scaleMul<1.4&&e.type==='brute'?'-small':'');});},get enemyRoles(){return enemies.filter(function(e){return !e.dead;}).map(function(e){return e.role+':'+e.type;});},get enemyScales(){return enemies.filter(function(e){return !e.dead;}).map(function(e){return e.type+'@'+(+(e.scaleMul||1).toFixed(2))+'x'+((e.stepRate||1).toFixed(2));});},get powerups(){return powerups.map(function(pu){return pu.kind;});},get dmgBoostT(){return +dmgBoostT.toFixed(2);},get shieldT(){return +shieldT.toFixed(2);},get roleUnlock(){return ROLE_UNLOCK;},
  get distance(){return Math.round(distance);},get bruteIntroduced(){return bruteIntroduced;},get crates(){return crates.filter(function(c){return !c.dead;}).length;},get magnetCrates(){return crates.filter(function(c){return !c.dead&&c.magnet>0;}).length;},get giftsCollected(){return giftsCollected;},get heroStages(){return heroStages.length;},get heroStagesPainted(){return heroStages.filter(function(st){return st.painted;}).length;},get eliteWarned(){return eliteWarned;},get barrels(){return barrels.filter(function(b){return !b.dead;}).map(function(b){return Math.ceil(b.hp);});},
  get zone(){return ZONES[zoneIdx].name;},get checkpoint(){return checkpointIdx;},get hazards(){return hazards.length;},get hazardTypes(){return hazards.map(function(h){return h.type;});},get gateAddGrowth(){return GATE_ADD_GROWTH;},get iphoneCaps(){return{pixelRatio:+renderer.getPixelRatio().toFixed(2),shadowMap:sun.shadow.mapSize.x,touchAction:getComputedStyle($('game')).touchAction};},get specials(){return specials.map(function(sp){return sp.type;});},get bossPhase(){return boss?boss.phase:null;},get weakOpen(){return boss?boss.weakOpen:false;},get gift(){return pendingGift?{coins:pendingGift.coins,claimed:pendingGift.claimed,got:pendingGift.got}:null;},get bloom(){return useBloom;},get casualties(){return casualties.length;},get qualityTier(){return QUALITY.tier;},get devHud(){return devHudOn;},get coneTargets(){return coneTargetCount;},get coneCos(){return CONE_COS;},get fog(){return scene.fog?{type:scene.fog.isFogExp2?'exp2':'linear',near:scene.fog.near||null,far:scene.fog.far||null,camFar:camera.far}:null;},get farProps(){var v=0,f=0;props.forEach(function(p){if(p.visible){v++;if(p.position.z<-100)f++;}});return{visible:v,beyond100m:f,total:props.length,propDist:propDist,detailDist:QUALITY.detailDist||null};},get arch(){return {shadowMap:sun.shadow.mapSize.x,archProps:props.filter(function(p){return p.userData.archParts;}).length,archParts:props.reduce(function(a,p){return a+(p.userData.archParts||0);},0)};},get contactDiscs(){return contactDiscs?contactDiscs.count:0;},get ao(){return AO.on;},get prScale(){return QUALITY.prScale;},get drawCalls(){return renderer.info.render.calls;},get qualityMode(){return QUALITY.mode;},get gfx(){return{mode:QUALITY.mode,tier:QUALITY.tier,pixelRatio:+renderer.getPixelRatio().toFixed(2),shadowMap:sun.shadow.mapSize.x,propDist:propDist,detailDist:QUALITY.detailDist||null,castDist:QUALITY.castDist||null,exposure:renderer.toneMappingExposure,particleMul:+particleMul.toFixed(2),bloom:useBloom,grade:gradePass?+gradePass.uniforms.uStrength.value.toFixed(2):0,anisotropy:TEX_REGISTRY.length?TEX_REGISTRY[0].anisotropy:0,textures:TEX_REGISTRY.length};},get sky(){return{top:'#'+skyUniforms.uTop.value.getHexString(),horizon:'#'+skyUniforms.uHorizon.value.getHexString(),dome:!!skyDome};},
  get layers(){return{active:typeof LAYER!=='undefined'?LAYER.active:false,materials:typeof LAYER!=='undefined'?LAYER.count:0,families:typeof LAYER!=='undefined'?LAYER.families:{},strength:typeof LAYER!=='undefined'?+LAYER.strength.value.toFixed(2):0,scrollZ:+(scrollZ%840).toFixed(2),rainFade:typeof GFX!=='undefined'?+GFX.rainFade.toFixed(2):0};},get gfxPack(){return{hdri:!!ENV_TEX,shadowMap:sun.shadow.mapSize.x,shadowType:renderer.shadowMap.type,

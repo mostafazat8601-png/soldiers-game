@@ -9179,6 +9179,13 @@ function spawnEnemy(x,z,type,opts){
  bar.visible=false;var barY=bar.position.y; // instanced bar appears on first damage
  g.add(bar);
  var e={group:g,type:type,visualType:isGlbMonster?visualType:null,glb:isGlbMonster,miniBoss:!!(opts&&opts.miniBoss),attackCd:rand(.8,2.2),attackT:0,hitReactT:0,hp:hp,maxHp:hp,dmg:dmg,walk:walk,r:r,scaleMul:scaleMul,scaleY:scaleY,seed:rand(0,10),shootT:rand(1.5,2.7),hitFlash:0,dead:false,dying:0,kb:0,barFg:fg,bar:bar,barY:barY,barShown:false,armor:type==='armored'?.55:type==='orc'?.35:type==='brute'?.3:0,role:role,shapeMul:shapeMul,dashT:0,dashCd:rand(1.2,2.4),braceT:0,braceCd:rand(2,3.4),strafeX:x,jumpT:rand(.5,1.4),leapT:0,summonT:rand(2.2,3.6),side:opts&&opts.side?opts.side:0,baseX:x,stepRate:.86+((rand(0,1))*0.28),sway:.035+(rand(0,1))*0.05}; // per-monster step timing + sway
+ if(!isGlbMonster){ // task 5: procedural monsters had no flash on hit (GLB ones flash via emissive)
+   var fsMat=new THREE.SpriteMaterial({map:glowTex,color:0xfff0c8,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+   var fs=new THREE.Sprite(fsMat);
+   fs.scale.set(1.5*Math.min(2,scaleMul),2.0*Math.min(2,scaleMul),1);
+   fs.position.y=1.15;fs.renderOrder=5;fs.visible=false;g.add(fs);
+   e.flashSpr=fs;
+ }
  enemies.push(e);return e;
 }
 function makeLabelSprite(scaleW){
@@ -12443,6 +12450,7 @@ function update(dt){
    e.bar.visible=false;
    e.hitFlash=Math.max(0,e.hitFlash-dt);
    var hitK=e.hitFlash>0?clamp(e.hitFlash/.05,0,1):0;
+   if(e.flashSpr){e.flashSpr.visible=hitK>.02;if(hitK>.02)e.flashSpr.material.opacity=hitK*.6;} // task 5: quick white hit flash (procedural bodies)
    var aimK=((e.type==='spitter'||e.type==='trooper')&&e.shootT<.45&&e.shootT>0&&p.z>-42)?clamp((.45-e.shootT)/.45,0,1):0;
    if(aimK>.55&&!e._telegraphed){e._telegraphed=true;FEEL.enemyTelegraphs++;}
    if(e.shootT>=.45)e._telegraphed=false;

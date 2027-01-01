@@ -2057,8 +2057,8 @@ function applyQuality(){
  var hiEnd=preset==='high'||preset==='ultra'||preset==='cinematic';
  var prCap=preset==='cinematic'||preset==='ultra'?2
    :preset==='high'?(window.innerWidth<620?1.75:2)
-   :(window.innerWidth<620?1.5:1.8); // auto/med/low stay inside the phone budget
- var pr=Math.min(2,(QUALITY.tier===2?Math.min(prCap,dpr):QUALITY.tier===1?Math.min(1.2,dpr):1)*(QUALITY.prScale||1));
+   :(window.innerWidth<620?1.75:2); // review (details/resolution): auto phone cap 1.5 -> 1.75, desktop 1.8 -> 2; qualityTick still guards fps
+ var pr=Math.min(2,(QUALITY.tier===2?Math.min(prCap,dpr):QUALITY.tier===1?Math.min(1.5,dpr):1)*(QUALITY.prScale||1)); // review: sharper tier-1
  renderer.setPixelRatio(SOFTWARE_GL?1:pr);
  if(typeof setupMobileRenderer==='function')setupMobileRenderer();
  particleMul=preset==='cinematic'?1.4:preset==='ultra'?1.15:preset==='high'?.9
@@ -2079,7 +2079,7 @@ function applyQuality(){
  renderer.toneMappingExposure=preset==='cinematic'?1.46:preset==='ultra'?1.43:1.4;
  if(typeof scene!=='undefined'&&scene.environmentIntensity!=null)
    scene.environmentIntensity=(preset==='cinematic'?.7:preset==='ultra'?.65:preset==='high'?.61:.58)*ENV_BIOME_MUL;
- var aniso=Math.min(hiEnd?16:8,renderer.capabilities.getMaxAnisotropy());
+ var aniso=Math.min(hiEnd?16:12,renderer.capabilities.getMaxAnisotropy()); // review: sharper textures on characters at angles
  for(var ti=0;ti<TEX_REGISTRY.length;ti++){var tx=TEX_REGISTRY[ti];
    if(tx.anisotropy!==aniso){tx.anisotropy=aniso;tx.needsUpdate=true;}}
  /* Motion-sync rule: scrolling scenery NEVER pops in/out on a
@@ -11271,7 +11271,7 @@ function getHeroStageRenderer(){
  heroStageCanvas=$('heroStageCanvas');
  heroStageRenderer=new THREE.WebGLRenderer({canvas:heroStageCanvas,antialias:true,alpha:true,powerPreference:'high-performance',stencil:false});
  heroStageRenderer.setClearColor(0x000000,0);
- heroStageRenderer.setPixelRatio(SOFTWARE_GL?1:Math.min(window.innerWidth<620?1.6:1.8,window.devicePixelRatio||1));
+ heroStageRenderer.setPixelRatio(SOFTWARE_GL?1:Math.min(2,window.devicePixelRatio||1)); // review: crisp hero close-ups (was 1.6 on phones)
  heroStageRenderer.shadowMap.enabled=false; // blob shadow grounds the hero
  heroStageRenderer.toneMapping=THREE.NeutralToneMapping||THREE.ACESFilmicToneMapping;
  heroStageRenderer.toneMappingExposure=1.32;
@@ -11528,7 +11528,7 @@ function groundModel(g){ // lift so the lowest boot point sits exactly on y=0
 function makeHeroStage(canvasEl,h,idx){
  var sc=new THREE.Scene();
  sc.background=new THREE.Color(0x7fc2ee);
- if(ENV_TEX){sc.environment=ENV_TEX;sc.environmentIntensity=.52;}
+ if(ENV_TEX){sc.environment=ENV_TEX;sc.environmentIntensity=.62;} // review: more reflection detail on armour and gear
  var cam=new THREE.PerspectiveCamera(39,1,.1,60);
  cam.position.set(0,1.48,-3.0);cam.lookAt(0,1.02,0); // provisional; frameModelBox3 refits once the model exists
  sc.add(new THREE.HemisphereLight(0xbfe8ff,0x9a6a34,.95)); // teal sky / warm earth

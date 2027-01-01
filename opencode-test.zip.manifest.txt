@@ -1,0 +1,13 @@
+opencode-test snapshot (2027-01-01)
+Source: Muse local version of l-b-ljnwd-wlwhwsh (index.html + NOTES.md + assets/, 65 files)
+ALL_LEVELS_OPEN=false
+Zip SHA-256: c60cc9ef5528c1d4e489ffb2d1341910fe658f14b1de085a6b461f55977db736
+Zip size: 12301123 bytes
+Base64 parts: opencode-test.zip.b64/part-01.txt .. part-09.txt (concatenate in order)
+Reassemble:
+  cat opencode-test.zip.b64/part-*.txt | base64 -d > opencode-test.zip
+  sha256sum opencode-test.zip
+  unzip opencode-test.zip
+Note: index.html and text assets are also pushed directly on this branch;
+binary assets (GLB/WebP/PNG) travel inside the zip because the GitHub
+connector push accepts UTF-8 text only.

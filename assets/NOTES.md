@@ -746,34 +746,6 @@ gemini-3.1-flash-lite). أخذنا: لون أفتح، تباين أهدى، وق
 - Honest score: Muse 8.2/10 playable prototype. Not 10/10: CC0
   stylised model ceiling + unmeasured real-device performance.
 
-## Authority cycle 2026-12-31 (run report + session records, full-loop proof)
-- End screen now reports the real run: kills, biggest squad (was
-  current squad), coins, best combo (tracked before, never shown),
-  measured run time (runT ticked only in playing/boss), weapon
-  name+level reached. Session records: best combo + fastest win in
-  rank tab, 🏆 new-record note on the end screen when beaten.
-  ar/en dictionary entries added; GAME.runReport exposed.
-- FULL LOOP PLAY-PROVED 390x844 (software WebGL, audits/
-  2026-12-31T06-30-32Z): L1 squad 1, gates grew squad 9->17->22->
-  31->40, gold x2 seen, orange trick ⚠x2 seen and dodged, squad
-  37->73 through the golden gate, true counter past 30 (83 max),
-  weapon pistol->SMG->shotgun->sniper while firing, aggregated
-  damage (-83/-1,387/-1,721), boss King of Bats 30,928 -> 26,713
-  (1/3) -> 12,096 (2/3) -> 2,171 (3/3) -> 0, victory 3 stars,
-  report kills 34 / max squad 83 / coins 132 / combo x8 / time
-  1:16 / sniper 4, gift +165 claimed (132->297), L2 starts squad
-  1. Rank tab shows best combo x0 / fastest win — before the run.
-  Map dock at very bottom preserved, L20 selected from map,
-  deliberate loss via trick lane (tip named the trick gate),
-  loss report time 0:12, retry from scratch clean L20 squad 1.
-  Zero artifact console errors (one audit-capture 409 on
-  monster-ghost.glb, capture-host conflict, game unaffected).
-- NOT proven: real iPhone FPS/thermals/memory/touch/audio
-  (software GL only). All 20 levels still temporarily open, one-
-  hero start, no ally monster, free only, nothing published.
-- Honest score: Muse 8.2/10 playable prototype. Not 10/10: CC0
-  stylised model ceiling + unmeasured real-device performance.
-
 ## AAA Graphics Overhaul brief (ChatGPT master prompt) 2026-12-31
 - Audit first: existing PBR ARCH buildings (inset glass, balconies,
   AC, shopfronts), PMREM IBL, PCFSoft shadows, contact-disc AO,
@@ -875,42 +847,156 @@ gemini-3.1-flash-lite). أخذنا: لون أفتح، تباين أهدى، وق
   scored its own build 8.0/10). Not 10/10: free low-poly model
   ceiling + unmeasured real-device performance.
 
-## Fighter model-size calculation fix + GitHub assets check 2026-12-31
-- Root cause (Claude warning): `visibleModelBox3` mixed coordinate
-  spaces. `SkinnedMesh.applyBoneTransform` returns a mesh-local
-  skinned point, but the old code treated it as world space while
-  rigid weapon/cape/hat parts were measured through `matrixWorld`.
-  The inflated/mixed box shrank fighters differently on the home
-  stage (root scale 1.02) and fighters screen (root scale .84).
-- Fix: skinned points now pass through `o.matrixWorld` before
-  entering the box (same as the monster measure), so both screens
-  share one true rendered-size measure including root scale,
-  weapon, shield, cape, hat and plume. `frameModelBox3` centers
-  the camera in world space and exposes size/fracX/fracY;
-  `groundModel` is idempotent in world units; hero normalization
-  also measures true world height. Home target is 85% of stage;
-  fighters target is 86% of the 76% stage (~65% of screen), width
-  capped at 92% for the 360 rotation sweep. `GAME.previewFrame`
-  exposes the fighters frame box.
-- Play-verified 390x844 (software WebGL probe, NOT iPhone): Adam,
-  Sara, Omar and Layla all complete/uncropped on BOTH home and
-  fighters screens (sword tip, crossbow tip, axe/shield and hat
-  inside frame); Omar chosen, level 1 started, centre gate grew
-  +6 -> +9 under fire, squad reached 11 with coins/weapon XP
-  moving. Zero console errors; audit pass, mobile overflow 0.
-- ZIP/assets: `soldiers-game-latest.zip` was unzipped and compared:
-  42 asset files, binaries identical to the current artifact
-  `assets/` (only NOTES.md newer here). Remote branch
-  `animation-upgrade` still has only 4 text files under `assets/`
-  (NOTES.md, store-kit.md, icon JSON, three.min.js); the complete
-  ZIP remains on the branch as 13 base64 parts + manifest
-  (sha256 34652213...be0). Direct binary upload is not supported
-  by the GitHub connector (UTF-8 snapshot only), and creating a
-  one-shot unpack workflow was refused: 403 Resource not
-  accessible by integration (no workflows permission). So the
-  binary assets folder is NOT yet unpacked on GitHub; it needs a
-  local `git push` of the unzipped `assets/` or GitHub web upload
-  by Mostafa. Nothing published or paid.
-- Honest score: Muse 8.2/10 playable prototype (unchanged).
-  Weakest points: free low-poly model ceiling, unmeasured real
-  iPhone performance, and the GitHub binary-assets gap above.
+## Realism pass: models review 2026-12-31
+- Mixamo "Swat Guy / Rifle Run / FBX With Skin" was downloaded on
+  Mostafa's iPhone browser; the file is NOT here yet. True
+  photoreal soldier waits for his upload (convert FBX->GLB, swap
+  Adam's model, keep rig/clips/grounded stride). GAME.realism
+  reports mixamoSoldier:'awaiting-upload'. Nothing paid.
+- Meanwhile, soldier-first then generalised on the free models:
+  adult proportions for ALL heroes (Sara/Omar/Layla bone scales:
+  smaller head, longer legs, slimmer torso; Adam strengthened
+  further), smooth shading for every hero + single-material
+  monster meshes (cached geometry, no extra draws), natural
+  daylight atlas grade (saturation 1.62-1.66 cartoon -> 1.02-1.10),
+  shared procedural micro-detail bump+roughness maps (grain,
+  scratches, scuffs, dirt) on heroes by category, monsters
+  (hide/bone/chitin), street props (bark, worn metal), ambulance
+  clearcoat paint, ARCH concrete/trim micro-relief.
+- Monster grade desaturated to believable hide/bone; flatShading
+  off for kaykit/toon monsters and all heroes.
+- 15-technique pack already shipped earlier (displacement terrain,
+  ridged noise, HDRI PMREM, shadow maps, volumetric shafts,
+  decals, particles, procedural materials/wood, cloth banners,
+  Gerstner+foam sea, rain, dynamic lightning); this pass adds the
+  micro-displacement/bump layer to characters/props/architecture.
+- Honest ceiling unchanged: geometry is still stylised free
+  low-poly; proportions/materials now lean realistic, photoreal
+  needs the Mixamo file. Real iPhone FPS/thermals unmeasured.
+  All 20 levels still temporarily open, one-hero start, no ally
+  monster, free only, nothing published.
+
+## Realistic Swat prototype — one soldier first (2026-12-31)
+- Source: Mixamo Swat Guy + Rifle Run FBX (110MB, With Skin) supplied
+  by Mostafa; converted locally in Blender 4.2, raw FBX never shipped
+  or redistributed. Output `assets/hero-swat.glb` 2.1MB.
+- Mobile optimisation: 46,301 -> 17,594 tris (collapse decimate),
+  9x 4096 textures -> diffuse/normal 1024 + roughness 512 WebP,
+  specular-IOR + emission maps dropped, metallic 0, animation
+  channels pruned (scale + non-hips location removed).
+- Rifle Run forward root motion stripped (hips travel held constant,
+  vertical/lateral bob kept); Idle + Fire ready-stance clips authored
+  in Blender from the grounded run pose (breathing / recoil pulse).
+- Mixamo character holds an imaginary rifle: a detailed rifle
+  (receiver, handguard, barrel, muzzle brake, red-dot, stock,
+  curved magazine, foregrip) was built in Blender, aligned
+  grip->foregrip, rigid-skinned to mixamorig:RightHand and joined
+  into the body mesh (5 materials, one skinned mesh).
+- In game: leader/card/preview only (`GLB_HEROES.adam.realistic`).
+  Ordinary knight soldiers keep KayKit (`knightUnit` def) — one
+  realistic soldier until Mostafa approves generalising to the
+  squad, buildings and trees. Warm lighting/fog/dust/explosion
+  systems untouched.
+- Realistic guards: no KayKit atlas grade/tune/smoothing/epic bone
+  scales/stance pose/Mixamo-clip retarget on the Swat rig; authored
+  PBR + normal maps kept, daylight lift only. Grounding measured
+  over the whole run cycle (lowest foot plant on y=0). Hit =
+  additive flinch overlay, Death = procedural rig clip via
+  mixamorig bone aliases. `window.GAME.swat` exposes status/anim.
+- Honest limits: 2.1MB leader download; other heroes/monsters/
+  buildings/trees still stylised; real iPhone FPS unmeasured
+  (audit is software WebGL). Short turntable video rendered from
+  the GLB for Mostafa's approval before any generalisation.
+
+## Swat generalised x4 + smoothness + weapon fix + high-end gfx + lobby entrance (2026-12-31)
+- Mostafa liked the one-soldier Swat prototype, asked for more
+  smoothness and "three more": Sara (sniper, slate/rose), Omar
+  (heavy, broader build, sand/ammo boxes), Layla (medic, teal,
+  red-cross medkit) are now the same realistic Mixamo model with
+  variant uniform/gear tints + bone-riding equipment kits (pack,
+  armband, antenna/scope tube/ammo belt/medkit). Ordinary squad
+  soldiers rotate sniper/heavy/medic behind the leader. ONE GLB
+  download/parse shared by all four (donor adoption in loadGlbHero).
+- Smoothness: Walk/Run are the same Rifle_Run clip — switching used
+  to reset() the stride (snap at speed threshold); now phase is kept
+  and only retimed, with Walk/Run hysteresis, damped timeScale,
+  0.34s crossfades, golden-ratio phase offsets, tier-aware anim LOD
+  (back rows 30Hz on high tier).
+- Weapon fix (Mostafa: rifle graphics not applied + movement
+  glitch): rifle materials now worn blued steel (scratched gun-metal
+  map + bump + roughness variation, metalness .68, env highlight),
+  polymer furniture in kit colour with fabric grain, glowing red
+  dot. Two-hand skin blend (grip->foregrip .35 toward left hand) so
+  both hands hold it and muzzle direction steadies in run/fire/hit.
+  The per-shot additive SWORD-SWING overlay was the glitch: replaced
+  for realistic soldiers with a small both-arms/chest recoil clip;
+  whole-body recoil reduced. Muzzle flash/tracers now leave the
+  exact skinned barrel-tip vertex. Crowd LOD merges rifle groups:
+  3 draws/soldier instead of 5.
+- Buildings/trees: facade fins + stone base band + roof railing
+  (instanced parts, zero new draws); alpha-tested leaf-card shells
+  (one InstancedMesh per tree, detail-LOD) over procedural canopy
+  blobs and the street GLB tree.
+- High-end graphics (not light versions): High/Ultra/Cinematic =
+  pixelRatio up to 1.75/2/2, shadow maps 1536/2048/2048 even on
+  phones, particleMul .9/1.15/1.4, propDist 94/108/124, detail
+  distance 66/76/88, 16x anisotropy, bloom+grade on phones
+  (ultra/cinematic). Auto keeps the measured phone caps and steps
+  resolution/tier down on real p95 frame time — performance guard.
+- Lobby entrance: selected hero runs in from far (Rifle_Run,
+  ease-out), stops centre, own greeting (Adam salute, Sara
+  scope-check dip, Omar power flex+hop, Layla bow+wave), settles
+  into idle stance. Drag cancels, reduced-motion skips. Stronger
+  facial modelling: warm key + close warm face light (stage+preview).
+- Honest limits: greetings are procedural bone overlays on the
+  authored clips, not new Mixamo animations; real iPhone FPS still
+  unmeasured (audit is software WebGL); all 20 levels still open.
+- AAA rendering pass: shadow normalBias/radius tuned for skinned
+  meshes, IBL environmentIntensity scales with preset, foot-plant
+  contact discs breathe with stride phase, death dust burst.
+  Files changed this session: index.html + NOTES.md only; no new
+  assets (shared hero-swat.glb reused x4, procedural leaf/gun/fabric
+  textures generated in-code). Actual-scene test = audit captures +
+  probe hero cycling; gameplay start in software-GL probe timed out
+  on settle (not a device measurement).
+
+## استيراد نماذج خارجية وتطويرها (2026-12-31)
+مصطفى رفض تطوير النموذج الداخلي فقط وطلب استيراد نماذج من برة وتطويرها.
+المستورد فعليًا (كله مجاني CC0، المصادر والتراخيص والهاشات في `assets/CREDITS.md`):
+- مباني KayKit City Builder Bits ‏B/D/F/H + برج مياه (CC0) — كانت المباني
+  الخارجية القديمة موقوفة (`streetBuilding` retired) والمباني إجرائية فقط؛
+  دلوقتي المباني المستوردة على جانبي الطريق في المدينة/المصنع وتخفي الإجرائية.
+- بيوت PBR من Low Poly City Kit ‏(sobrado/attic/media، CC0) بخامات
+  albedo/normal/roughness في المدينة/الجبل/الثلج/الصحرا.
+- أشجار بلوط Quaternius Ultimate Stylized Nature ‏NormalTree_1/3/5 (CC0)
+  + صنوبر/نخيل/شجرة مفصلة/شجيرة/صخرة Kenney Nature Kit (CC0)، موزعة
+  حسب البيئة (صنوبر جبل/ثلج، نخيل صحرا) بدل الإجرائية.
+- وحشان جداد Quaternius Ultimate Monsters (CC0): الشيطان الأزرق واليتي،
+  في موجات الـbrute والميني-بوس ودوران الزعماء، بحركات Walk/Run/Weapon/
+  Punch/HitReact/Death.
+التطوير فوق الاستيراد: تطبيع مقاس وتثبيت على y=0، خامات MeshPhysicalMaterial
+بـclearcoat وانعكاس بيئة، طبقات تفاصيل (وسخ/خطوط/شقوق/غبار أرضي/rim) ملزوقة
+بالمتر، trim معماري على المباني، قشرة أوراق حقيقية وتمايل رياح على الأشجار،
+ظلال شمس حقيقية، خامات ≤512px وحذف حركات/meshes غير مستخدمة للموبايل.
+إثبات لعب probe ‏390×844: بيت بسقف أحمر وشجرة بلوط مفصلة ظاهرين على جانبي
+الطريق في المستوى 1، وحوش وفرقة وبوابات شغالة، صفر أخطاء console. المباني
+قُرّبت داخل الإطار (x13.9) والسكاي لاين خُفف لونه وزيد ضباب المسافة بعد اللقطة.
+⚠️ أداء آيفون الحقيقي غير مقاس؛ النماذج low-poly CC0 ليست AAA فوتوغرافية.
+- أنظمة مدمجة في الحلقة الرئيسية: `PlayerLocomotion` (damp مستقل عن
+  الفريمات + ميلان جانبي + سرعة ملساء + dt مقصوص فلا قفزات)،
+  `PortalTransition` (حلقة بوابة ملونة عند عبور البوابات/الأقسام، بلا
+  شبورة بيضاء)، `TrailPool` (آثار حركة Instanced خلف الجنود، تتوقف على
+  الجودة الخفيفة)، `setupMobileRenderer` + `updateChaseCamera` (رندر
+  وكاميرا مطاردة ملساء، `QUALITY.isLowPreset` مربوط بالجودة)،
+  `enforceSolidCharacter` (جنود/وحوش صلبة معتمة PBR كاملة، ظل تلامس
+  مثبت، ظل حقيقي للصفوف الأمامية وLOD للباقي). خطاف فحص `GAME.systems`.
+
+## معايير الفريق — ظهور المجسمات والطبقات (2026-12-31)
+التفاصيل الكاملة في `NOTES.md` بجذر المشروع (قسم «إصلاح ظهور المجسمات
+من بعيد + تدريب الفريق»). الخلاصة الملزمة: silhouette مرئي من مسافة
+التدوير على أضعف درجة أو تلاشي dither قبلها (L9 ‏128-150م)، LOD
+مرحلتين (جسم بعيد + تفاصيل/ظل قريب)، bounding sphere مضخم ×1.3
+للثابت و`frustumCulled=false` للمتحرك، ضباب خطي بلون الأفق بلا
+شبورة بيضاء، كاميرا far=260 (الأفق عند ~175م فلا يصح 150-200 هنا)،
+تجميع/تدوير المجسمات pooling قائم أصلًا (props تُعاد تدويرها ولا
+تُبنى من جديد)، وكل طبقة خامة جديدة تُوثق برقمها (L10 بقع لونية).

@@ -11820,7 +11820,7 @@ function targetList(){
    if(!sp.dead&&sp.type!=='truck'&&sp.group.position.z<-0.4&&sp.group.position.z>-62)
      push('special',sp,null,sp.group.position.x,sp.type==='nest'?1.1:1.25,sp.group.position.z);
  });
- if(boss&&state==='boss')push('boss',boss,null,boss.group.position.x,3.1,boss.group.position.z);
+ if(boss&&state==='boss')push('boss',boss,null,boss.group.position.x,boss.group.scale.x*1.6,boss.group.position.z); // aim rises with the bigger body
  list.length=n;
  coneTargetCount=0;
  for(var ci=0;ci<list.length;ci++)if(inForwardCone(player.x,0,list[ci].x,list[ci].z))coneTargetCount++;
@@ -12527,7 +12527,7 @@ function update(dt){
  if(boss){
    var bp=boss.group.position,bu=boss.group.userData;
    boss.hitFlash=Math.max(0,boss.hitFlash-dt);
-   var bossScale=(boss.type===1?1.72:1.42)*(boss.enraged?1+Math.sin(timeNow*7)*.018:1);
+   var bossScale=(boss.type===1?3.3:2.75)*(boss.enraged?1+Math.sin(timeNow*7)*.018:1); // task 7: boss fills ~a third of the screen width (was 26%); head clears the boss HUD
    /* hit squash like the monsters: body compresses into the ground
       (origin is at the feet, so nothing floats or sinks) */
    var bossHitK=REDUCED?0:clamp(boss.hitFlash/.06,0,1);
@@ -12579,6 +12579,18 @@ function update(dt){
      var curDps=weaponDps(weaponLv,Math.max(1,squad))*hero.dmg*hero.rate*dmgMul();
      if(boss.hp>curDps*32)boss.hp=curDps*32;
      poseBoss(boss,dt);
+     /* task 7: ground warning before EVERY attack — a pulsing ring under
+        the boss during the 0.45s wind-up (lane zones still show for
+        slams/lasers; this covers volleys and summons too) */
+     var warnOn=boss.entered&&boss.stunT<=0&&state==='boss'&&boss.attackT>0&&boss.attackT<.45;
+     bossWarnRing.visible=warnOn;
+     if(warnOn){
+       var wk=clamp(1-boss.attackT/.45,0,1);
+       var wr=(2.0+wk*3.2)*Math.max(1,boss.group.scale.x/1.72);
+       bossWarnRing.scale.set(wr,wr,1);
+       bossWarnRing.position.set(bp.x,.06,bp.z+2.6);
+       bossWarnRing.material.opacity=.28+.42*Math.abs(Math.sin(timeNow*14));
+     }
      if(Math.random()<dt*5)burst(bp.x+rand(-2.4,2.4),rand(.4,4.4),bp.z+rand(-.6,.9),BOSS_SKINS[boss.type].core,2,1.1,.9,-2.4,.8);
      if(boss.entered){
        boss.attackT-=dt;boss.summonT-=dt;
@@ -12904,6 +12916,9 @@ function spawnLaser(lane){
  lasers.push({mesh:mesh,beam:beam,glow:glow,lane:lane,t:1.2,phase:'warn'});
  tone(900,1400,.5,'sawtooth',.07);
 }
+var bossWarnRing=new THREE.Mesh(new THREE.RingGeometry(.8,1,56),
+  new THREE.MeshBasicMaterial({color:0xff5a2e,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+bossWarnRing.rotation.x=-Math.PI/2;bossWarnRing.position.y=.06;bossWarnRing.renderOrder=3;bossWarnRing.visible=false;scene.add(bossWarnRing);
 function spawnSlamZone(x){
  var mesh=new THREE.Mesh(new THREE.CircleGeometry(1,36),
    new THREE.MeshBasicMaterial({color:0xff2e2e,transparent:true,opacity:.45,depthWrite:false}));
@@ -13616,7 +13631,7 @@ window.GAME={get lang(){return LANG;},setLang:setLang,get streetReady(){return O
  get firstGate(){return firstGateOptions?firstGateOptions.map(function(o){return{t:o.t,v:o.v};}):null;},
  get enemyTypes(){return enemies.filter(function(e){return !e.dead;}).map(function(e){return e.type+(e.scaleMul&&e.scaleMul<1.4&&e.type==='brute'?'-small':'');});},get enemyRoles(){return enemies.filter(function(e){return !e.dead;}).map(function(e){return e.role+':'+e.type;});},get enemyScales(){return enemies.filter(function(e){return !e.dead;}).map(function(e){return e.type+'@'+(+(e.scaleMul||1).toFixed(2))+'x'+((e.stepRate||1).toFixed(2));});},get enemyShields(){return enemies.filter(function(e){return !e.dead&&e.role==='armored';}).map(function(e){return e.type+':'+Math.round(e.shieldHp||0)+'/'+Math.round(e.shieldMax||0)+(e.shieldBroken?' BROKEN':'');});},get powerups(){return powerups.map(function(pu){return pu.kind;});},get dmgBoostT(){return +dmgBoostT.toFixed(2);},get shieldT(){return +shieldT.toFixed(2);},get roleUnlock(){return ROLE_UNLOCK;},
  get distance(){return Math.round(distance);},get bruteIntroduced(){return bruteIntroduced;},get crates(){return crates.filter(function(c){return !c.dead;}).length;},get magnetCrates(){return crates.filter(function(c){return !c.dead&&c.magnet>0;}).length;},get giftsCollected(){return giftsCollected;},get heroStages(){return heroStages.length;},get heroStagesPainted(){return heroStages.filter(function(st){return st.painted;}).length;},get eliteWarned(){return eliteWarned;},get barrels(){return barrels.filter(function(b){return !b.dead;}).map(function(b){return Math.ceil(b.hp);});},
- get zone(){return ZONES[zoneIdx].name;},get checkpoint(){return checkpointIdx;},get hazards(){return hazards.length;},get hazardTypes(){return hazards.map(function(h){return h.type;});},get gateAddGrowth(){return GATE_ADD_GROWTH;},get iphoneCaps(){return{pixelRatio:+renderer.getPixelRatio().toFixed(2),shadowMap:sun.shadow.mapSize.x,touchAction:getComputedStyle($('game')).touchAction};},get specials(){return specials.map(function(sp){return sp.type;});},get bossPhase(){return boss?boss.phase:null;},get weakOpen(){return boss?boss.weakOpen:false;},get gift(){return pendingGift?{coins:pendingGift.coins,claimed:pendingGift.claimed,got:pendingGift.got}:null;},get bloom(){return useBloom;},get casualties(){return casualties.length;},get qualityTier(){return QUALITY.tier;},get devHud(){return devHudOn;},get coneTargets(){return coneTargetCount;},get coneCos(){return CONE_COS;},get fog(){return scene.fog?{type:scene.fog.isFogExp2?'exp2':'linear',near:scene.fog.near||null,far:scene.fog.far||null,camFar:camera.far}:null;},get farProps(){var v=0,f=0;props.forEach(function(p){if(p.visible){v++;if(p.position.z<-100)f++;}});return{visible:v,beyond100m:f,total:props.length,propDist:propDist,detailDist:QUALITY.detailDist||null};},get arch(){return {shadowMap:sun.shadow.mapSize.x,archProps:props.filter(function(p){return p.userData.archParts;}).length,archParts:props.reduce(function(a,p){return a+(p.userData.archParts||0);},0)};},get contactDiscs(){return contactDiscs?contactDiscs.count:0;},get ao(){return AO.on;},get prScale(){return QUALITY.prScale;},get drawCalls(){return renderer.info.render.calls;},get qualityMode(){return QUALITY.mode;},get gfx(){return{mode:QUALITY.mode,tier:QUALITY.tier,pixelRatio:+renderer.getPixelRatio().toFixed(2),shadowMap:sun.shadow.mapSize.x,propDist:propDist,detailDist:QUALITY.detailDist||null,castDist:QUALITY.castDist||null,exposure:renderer.toneMappingExposure,particleMul:+particleMul.toFixed(2),bloom:useBloom,grade:gradePass?+gradePass.uniforms.uStrength.value.toFixed(2):0,anisotropy:TEX_REGISTRY.length?TEX_REGISTRY[0].anisotropy:0,textures:TEX_REGISTRY.length};},get sky(){return{top:'#'+skyUniforms.uTop.value.getHexString(),horizon:'#'+skyUniforms.uHorizon.value.getHexString(),dome:!!skyDome};},
+ get zone(){return ZONES[zoneIdx].name;},get checkpoint(){return checkpointIdx;},get hazards(){return hazards.length;},get hazardTypes(){return hazards.map(function(h){return h.type;});},get gateAddGrowth(){return GATE_ADD_GROWTH;},get iphoneCaps(){return{pixelRatio:+renderer.getPixelRatio().toFixed(2),shadowMap:sun.shadow.mapSize.x,touchAction:getComputedStyle($('game')).touchAction};},get specials(){return specials.map(function(sp){return sp.type;});},get bossPhase(){return boss?boss.phase:null;},get bossWarn(){return !!(bossWarnRing&&bossWarnRing.visible);},get bossHeightPct(){if(!boss)return null;var box=new THREE.Box3().setFromObject(boss.group);var h=box.max.y-box.min.y;var dist=Math.max(1,camera.position.z-boss.group.position.z);return +(h/(2*dist*Math.tan(camera.fov*Math.PI/360))*100).toFixed(1);},get weakOpen(){return boss?boss.weakOpen:false;},get gift(){return pendingGift?{coins:pendingGift.coins,claimed:pendingGift.claimed,got:pendingGift.got}:null;},get bloom(){return useBloom;},get casualties(){return casualties.length;},get qualityTier(){return QUALITY.tier;},get devHud(){return devHudOn;},get coneTargets(){return coneTargetCount;},get coneCos(){return CONE_COS;},get fog(){return scene.fog?{type:scene.fog.isFogExp2?'exp2':'linear',near:scene.fog.near||null,far:scene.fog.far||null,camFar:camera.far}:null;},get farProps(){var v=0,f=0;props.forEach(function(p){if(p.visible){v++;if(p.position.z<-100)f++;}});return{visible:v,beyond100m:f,total:props.length,propDist:propDist,detailDist:QUALITY.detailDist||null};},get arch(){return {shadowMap:sun.shadow.mapSize.x,archProps:props.filter(function(p){return p.userData.archParts;}).length,archParts:props.reduce(function(a,p){return a+(p.userData.archParts||0);},0)};},get contactDiscs(){return contactDiscs?contactDiscs.count:0;},get ao(){return AO.on;},get prScale(){return QUALITY.prScale;},get drawCalls(){return renderer.info.render.calls;},get qualityMode(){return QUALITY.mode;},get gfx(){return{mode:QUALITY.mode,tier:QUALITY.tier,pixelRatio:+renderer.getPixelRatio().toFixed(2),shadowMap:sun.shadow.mapSize.x,propDist:propDist,detailDist:QUALITY.detailDist||null,castDist:QUALITY.castDist||null,exposure:renderer.toneMappingExposure,particleMul:+particleMul.toFixed(2),bloom:useBloom,grade:gradePass?+gradePass.uniforms.uStrength.value.toFixed(2):0,anisotropy:TEX_REGISTRY.length?TEX_REGISTRY[0].anisotropy:0,textures:TEX_REGISTRY.length};},get sky(){return{top:'#'+skyUniforms.uTop.value.getHexString(),horizon:'#'+skyUniforms.uHorizon.value.getHexString(),dome:!!skyDome};},
  get layers(){return{active:typeof LAYER!=='undefined'?LAYER.active:false,materials:typeof LAYER!=='undefined'?LAYER.count:0,families:typeof LAYER!=='undefined'?LAYER.families:{},strength:typeof LAYER!=='undefined'?+LAYER.strength.value.toFixed(2):0,scrollZ:+(scrollZ%840).toFixed(2),rainFade:typeof GFX!=='undefined'?+GFX.rainFade.toFixed(2):0};},get gfxPack(){return{hdri:!!ENV_TEX,shadowMap:sun.shadow.mapSize.x,shadowType:renderer.shadowMap.type,
   terrain:typeof GFX!=='undefined'?GFX.terrain.filter(function(m){return m.visible;}).length:0,
   decals:typeof GFX!=='undefined'?GFX.decals.filter(function(m){return m.visible;}).length:0,

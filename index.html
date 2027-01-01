@@ -2194,7 +2194,7 @@ scene.background=new THREE.Color(0x63b8f2);
 var camera=new THREE.PerspectiveCamera(56,1,.1,260); // far clears horizon (~175m) with depth precision to spare
 var hemi=new THREE.HemisphereLight(0xbfe8ff,0x9a6a34,.95);scene.add(hemi); // teal sky / warm earth bounce
 var sun=new THREE.DirectionalLight(0xffb347,3.7); // low golden-hour sun: long dramatic shadows
-sun.position.set(26,17,-34);sun.castShadow=!SOFTWARE_GL;
+sun.position.set(31,14,-39);sun.castShadow=!SOFTWARE_GL; // task 4: lower golden-hour sun (~16°) = longer dramatic shadows
 sun.shadow.mapSize.set(1024,1024); // starts at the iPhone-safe cap; applyQuality may raise desktop only
 sun.shadow.camera.left=-23;sun.shadow.camera.right=23;sun.shadow.camera.top=25;sun.shadow.camera.bottom=-18;
 sun.shadow.camera.near=2;sun.shadow.camera.far=125;sun.shadow.bias=-0.00012;sun.shadow.normalBias=.035;sun.shadow.radius=4;sun.shadow.camera.updateProjectionMatrix();
@@ -2232,7 +2232,7 @@ function initBloom(){
              highlights against teal shadows (orange/teal cinema) */
           'col=mix(vec3(lum),col,1.0+.42*uStrength);',
           'col=(col-.5)*(1.0+.17*uStrength)+.5;',
-          'col+=vec3(.055,.020,-.045)*uStrength*smoothstep(.5,1.0,lum);',
+          'col+=vec3(.030,.026,-.030)*uStrength*smoothstep(.5,1.0,lum);', // task 4: neutral-warm highlights, no red cast
           'col+=vec3(-.028,.010,.045)*uStrength*(1.0-smoothstep(0.0,.45,lum));',
           'float d=distance(vUv,vec2(.5,.44));',
           'col*=1.0-.30*uStrength*smoothstep(.5,.95,d);',
@@ -5134,7 +5134,7 @@ function updateGfxPack(dt){
  GFX.cloth.forEach(function(c){
   c.grp.position.z+=scroll;
   if(c.grp.position.z>16)c.grp.position.z-=156;
-  if(REDUCED||!c.grp.visible||QUALITY.tier===0)return; // wave is CPU; travel never stops
+  if(REDUCED||!c.grp.visible||QUALITY.tier<2)return; // task 4: CPU vertex wave only on the top tier (mobile stays smooth); travel never stops
   var pos=c.mesh.geometry.attributes.position,base=c.base;
   for(var i=0;i<pos.count;i++){
    var bx=base[i*3],by=base[i*3+1];
@@ -5149,13 +5149,14 @@ function updateGfxPack(dt){
  GFX.shafts.forEach(function(m,i){
   m.position.z+=scroll; // shafts ride the same scroll clock as buildings
   if(m.position.z>14){m.position.z-=170;m.position.x=rand(-14,14);}
+  m.visible=!REDUCED&&QUALITY.tier>0; // task 4: 5 full-height additive planes are overdraw — off on the low tier
   m.material.opacity=GFX.shaftOpacity*(0.75+0.25*Math.sin(timeNow*.7+i*1.9));
  });
  /* rain fades in/out across zone transitions instead of popping */
  GFX.rainFade+=clamp(GFX.rainTarget-GFX.rainFade,-dt*.7,dt*.7);
  rain.visible=GFX.rainFade>.02;
  if(rain.visible)rain.material.opacity=.55*GFX.rainFade;
- if(rain.visible&&GFX.rainFade>.45&&QUALITY.tier>0){
+ if(rain.visible&&GFX.rainFade>.45&&QUALITY.tier>=2){ // task 4: rain drops stay on every tier, lightning only on the top tier
   rainGeo.setDrawRange(0,QUALITY.tier===2?RAIN_N:320);
   GFX.boltT-=dt;
   if(GFX.boltT<=0){ /* dynamic lightning: jagged bolt + light spike */
@@ -5240,7 +5241,7 @@ function applyEnv(env){
  sun.color.set(G.sun);
  sun.intensity=3.7*(th.sunMul||1);
  hemi.color.set(G.hemi);hemi.groundColor.set(G.ground);
- hemi.intensity=(th.hemiI==null?.85:th.hemiI)*1.05;
+ hemi.intensity=(th.hemiI==null?.95:th.hemiI)*1.10; // task 4: lift the ambient bounce (readable on asphalt, keeps shadows visible)
  rim.color.set(G.rim);rim.intensity=1.55;
  fill.color.set(0xffd9a8);fill.intensity=.65;
  /* Reflection environment follows the biome (Babylon env-intensity
@@ -12050,9 +12051,9 @@ function update(dt){
    if(b.t<=0)disposeOwnedGroup(b.mesh);
  });
  compactInPlace(abilityBeams,function(b){return b.t>0;});
- if(inGame&&worldSpeed>6&&Math.random()<dt*4.5){ // dust kicked up by running feet, lighter
+ if(inGame&&worldSpeed>6&&Math.random()<dt*7){ // task 4: soft dust puffs kicked up under the army's boots
    var dustS=soldiers[irand(0,Math.max(0,soldiers.length-1))];
-   if(dustS)burst(dustS.group.position.x+rand(-.3,.3),.12,dustS.group.position.z+.35,0xd8cbb0,1,.7,.5,-.6,.5);
+   if(dustS)smokeBurst(dustS.group.position.x+rand(-.28,.28),.06,dustS.group.position.z+rand(.15,.45),1,.26,.55,.45,.70);
  }
  /* end-screen watchdog BEFORE the early return: victory/gameover are
     not inGame, so a watchdog below this line could never run and the

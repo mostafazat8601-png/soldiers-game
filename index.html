@@ -3630,7 +3630,11 @@ function updateContactDiscs(){
    scene.add(soldierRings);
  }
  var sn=0;
- if(typeof soldiers!=='undefined'){
+ /* task 2: soldier ground rings are OFF — shadow + the leader's own
+    halo carry readability; the cyan rings were visual noise under a
+    12-body formation. Kept behind a flag so nothing else changes. */
+ var SHOW_SOLDIER_RINGS=false;
+ if(SHOW_SOLDIER_RINGS&&typeof soldiers!=='undefined'){
    for(i=0;i<soldiers.length&&sn<30;i++){
      p=soldiers[i].group.position;
      var pulse=1+Math.sin((typeof timeNow!=='undefined'?timeNow:0)*4.2+i*.7)*.055;
@@ -8337,7 +8341,7 @@ var soldiers=[],enemies=[],crates=[],gates=[],barrels=[],ebullets=[],zones=[],la
 var casualties=[],hazards=[],specials=[],zoneProps=[],sonicWaves=[],abilityBeams=[];
 var slowmoT=0,abilityCamT=0,zoneIdx=0,zonePropDist=0,checkpoint=null,checkpointIdx=0,pendingBanner=null;
 var hitStopFrames=0,hitStopCd=0; // kill-only hit-stop: 2 rendered frames, throttled
-var SQUAD_CAP=999999,MAX_VISIBLE=30; // TRUE squad count is uncapped (counter keeps counting past 30); only rendered bodies cap at 30 for performance
+var SQUAD_CAP=999999,MAX_VISIBLE=12; // TRUE squad count is uncapped (counter keeps counting past 12); only 12 bodies are rendered so the army stays readable (Mostafa task 2)
 /* Staggered formation: 5 soldiers per row, alternate rows shifted
    by half a step so heads sit in the gaps between the bodies in
    front. Countability at 24-30 (strict-review cycle): row depth
@@ -8350,7 +8354,7 @@ var SQUAD_CAP=999999,MAX_VISIBLE=30; // TRUE squad count is uncapped (counter ke
    inside the 11.6m road even on a side lane (±3.4). Smaller
    squads ease in from dx .92 / depth 1.05 / no stagger so the
    early game stays tight and symmetric. */
-var FORM_COLS=5;
+var FORM_COLS=4;
 /* Signature mechanic (soldiers only): switch the squad formation
    mid-run. Arrow = narrow V, focused damage. Wall = wide/shallow,
    fewer losses but weaker fire. Spread = widest, faster fire and
@@ -8406,32 +8410,33 @@ function cycleFormation(){
 function visibleCount(){return state==='menu'?6:Math.min(squad,MAX_VISIBLE);}
 function formationRows(){return Math.ceil(Math.max(0,visibleCount()-1)/FORM_COLS);}
 function formK(){return clamp((visibleCount()-4)/5,0,1);} // 0 up to squad 4, 1 from squad 9
-function squadShrink(){ // progressive model shrink as the squad grows
- var n=visibleCount();
- return n<=10?1:lerp(1,.8,clamp((n-10)/20,0,1));
+function squadShrink(){ // fixed +20%: soldiers never shrink as the squad grows (Mostafa task 2)
+ return 1.2;
 }
 function formationHalf(){
  var cols=Math.min(FORM_COLS,Math.max(0,visibleCount()-1));
  if(cols<=1)return .6*formationDef().width;
- return clamp(((cols-1)/2*lerp(.92,1.08,formK())+.4)*formationDef().width,.45,3.15);
+ return clamp(((cols-1)/2*lerp(1.05,1.45,formK())+.45)*formationDef().width,.45,3.45);
 }
 function slotPos(i,out){ // out = caller scratch, no per-frame allocation in update()
  if(i===0){if(out){out.x=0;out.z=0;return out;}return{x:0,z:0};}
  var k=formK();
- var dx=lerp(.92,1.08,k),dz=lerp(1.05,1.48,k),z0=lerp(1.15,1.58,k);
+ /* widened spacing (task 2): 20% bigger soldiers, 4 columns — no body
+    overlaps its neighbour and every ground line stays readable */
+ var dx=lerp(1.05,1.45,k),dz=lerp(1.30,1.70,k),z0=lerp(1.30,1.70,k);
  var j=i-1,row=Math.floor(j/FORM_COLS),col=j%FORM_COLS;
  var inRow=Math.min(FORM_COLS,Math.max(1,visibleCount()-1-row*FORM_COLS));
- var stagger=(row%2?1:-1)*dx*.24*k; // alternate rows offset half a step
+ var stagger=(row%2?1:-1)*dx*.30*k; // alternate rows offset half a step
  var x=(col-(inRow-1)/2)*dx+stagger,z=z0+row*dz;
  if(formationMode===0){ // arrow: tight V, wings trail behind the point
-   z=z*1.1+Math.abs(x)*.55;x*=.58;
+   z=z*1.06+Math.abs(x)*.55;x*=.74;
  }else if(formationMode===1){ // wall: wide and shallow, shoulder to shoulder
-   x*=1.28;z=1.02+row*.72;
+   x*=1.25;z=1.05+row*1.15;
  }else{ // spread: widest net, alternating depth so every gun has a lane
-   x*=1.42;z=z*1.02+(col%2?.3:0);
+   x*=1.35;z=z*1.02+(col%2?.32:0);
  }
- if(out){out.x=clamp(x,-2.9,2.9);out.z=z;return out;}
- return{x:clamp(x,-2.9,2.9),z:z};
+ if(out){out.x=clamp(x,-3.2,3.2);out.z=z;return out;}
+ return{x:clamp(x,-3.2,3.2),z:z};
 }
 var _slotScratch={x:0,z:0};
 /* Leader halo: an always-on golden ground ring + soft disc so the
@@ -8543,7 +8548,7 @@ function disposeRigGroup(root){
  if(u.tierRing){u.tierRing.geometry.dispose();u.tierRing.material.dispose();}
 }
 function rebuildFormation(popNew){
- var want=state==='menu'?6:Math.min(squad,MAX_VISIBLE,30);
+ var want=state==='menu'?6:Math.min(squad,MAX_VISIBLE);
  var newRecruits=0;
  while(soldiers.length<want){
    var i=soldiers.length;
@@ -13128,8 +13133,8 @@ function updateChaseCamera(dt){
     :damp(render._rowsSmooth,rowsTarget,introT>0?7:2.7,dt);
   var rowsF=render._rowsSmooth,portrait=W<H,tx=player.x*.82;
   var camF=CAM_DIST==='close'?.9:CAM_DIST==='far'?1.18:1;
-  var ty=((portrait?6.3:5.7)+rowsF*1.62)*camF;
-  var tz=((portrait?10.0:9.4)+rowsF*2.28)*camF;
+  var ty=((portrait?6.3:5.7)+rowsF*1.75)*camF; // row pitch grew in task 2 (bigger, wider-spaced squad)
+  var tz=((portrait?10.0:9.4)+rowsF*2.45)*camF;
   var lookY=1.15,lookZ=-8.2-rowsF*.5;
   if(state==='menu'){ty=6.2;tz=10.4;lookZ=-11;}
   if(introT>0&&state==='playing'){

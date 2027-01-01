@@ -45,6 +45,23 @@ here anyway as proof.
   Monster Horde detailed monsters (free pack license, in-game use),
   Kenney ambulance/streetlight/barrier (CC0). See NOTES.md.
 
+## Images, logo, screenshots and fonts (task 10 review)
+- `logo-icon.webp` — original art generated for this project with the
+  image tool (record in
+  `media-generation-premium-mobile-game-store-icon-and-logo-*.json`).
+  No third-party asset, nothing to attribute.
+- `hero-adam/sara/omar/layla.webp`, `soldier-*.webp`, `monster-*.webp`
+  — in-engine renders captured from this project's own WebGL scene of
+  the CC0 models credited above.
+- `lobby-bg.webp` — lobby backdrop rendered from the project's own scene.
+- `store-lobby.png`, `store-gameplay.png`, `store-map.png` — real
+  gameplay captures for the store kit (`store-kit.md`).
+- Fonts: Cairo & Changa via Google Fonts — SIL Open Font License 1.1
+  (free for commercial use, redistribution allowed with the licence).
+- All in-code textures (ground, road, sky, particles, decals) are
+  procedurally generated at runtime in `index.html`; no external image
+  files are fetched.
+
 ## SHA-256 of shipped files
 ```
 88dfd0891decb402461ab9816da060814d31b25a595a45cdcb10cbff5b151cf2  ext-building-b.glb

@@ -3953,6 +3953,21 @@ var skylineInst=null,skylineShades=[],skylineTints=[];
  skylineShades=shades;skylineTints=tints;
  skylineInst=new THREE.InstancedMesh(GEO.box,
    new THREE.MeshBasicMaterial({color:0xffffff}),parts.length); // fog:true by default
+ /* graphics polish: the far towers were flat colour slabs. A cheap
+    procedural window grid (world-space cells, hash-lit warm windows)
+    gives the skyline real scale and a lit city feel — no texture, no
+    extra draw call, still fogged into the horizon. */
+ skylineInst.material.onBeforeCompile=function(sh){
+   sh.vertexShader='varying vec3 vSkyW;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\n vSkyW=(modelMatrix*(instanceMatrix*vec4(position,1.0))).xyz;');
+   sh.fragmentShader='varying vec3 vSkyW;\n'+sh.fragmentShader.replace('#include <color_fragment>',
+     '#include <color_fragment>\n'+
+     'vec2 skyCell=vec2(vSkyW.x/1.35,vSkyW.y/1.55);vec2 skyF=fract(skyCell);vec2 skyI=floor(skyCell);\n'+
+     'float skyH=fract(sin(dot(skyI,vec2(12.9898,78.233)))*43758.5453);\n'+
+     'float skyWin=step(.26,skyF.x)*step(skyF.x,.74)*step(.30,skyF.y)*step(skyF.y,.72);\n'+
+     'float skyLit=step(.60,skyH);\n'+
+     'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0,.86,.62),skyWin*skyLit*.5);');
+ };
  var dummy=new THREE.Object3D(),col=new THREE.Color(0x5f9cc8);
  parts.forEach(function(pt,i){
    dummy.position.set(pt[0],pt[1],pt[2]);dummy.scale.set(pt[3],pt[4],pt[5]);
